@@ -1,0 +1,2453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPC — Microlotes</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   VARIABLES & RESET
+═══════════════════════════════════════════ */
+:root{
+  --ink:#1C1008; --cafe:#3D1C0A; --cafe2:#6B3318; --cafe3:#A0522D;
+  --gold:#C8962A; --gold-l:#F0C84A;
+  --cream:#FAF3E8; --cream2:#F0E4CC; --cream3:#E0CDB0;
+  --verde:#1A3D0F; --verde2:#2E6B1A; --verde-p:#E4F0DC;
+  --rojo:#7A1515; --rojo-p:#FAE8E8;
+  --morado:#4A1A7A; --morado-p:#F0E8FA;
+  --sidebar:240px;
+  --header-h:60px;
+  --shadow:0 8px 32px rgba(61,28,10,0.12);
+  --shadow-sm:0 2px 12px rgba(61,28,10,0.08);
+  --radius:13px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--cream)}
+
+/* ═══════════════════════════════════════════
+   LOGIN SCREEN
+═══════════════════════════════════════════ */
+#screen-login{
+  position:fixed;inset:0;z-index:2000;
+  background:var(--cafe);
+  background-image:linear-gradient(160deg,#1C0A04 0%,#3D1C0A 50%,#6B3318 100%);
+  display:flex;align-items:center;justify-content:center;
+}
+.login-wrap{display:flex;flex-direction:column;align-items:center;gap:0;width:100%;max-width:400px;padding:20px}
+.login-logo{font-size:3.5rem;margin-bottom:8px;filter:drop-shadow(0 4px 12px rgba(200,150,42,0.5))}
+.login-title{font-family:'Fraunces',serif;font-size:1.9rem;color:var(--cream);text-align:center;line-height:1.2;margin-bottom:4px}
+.login-sub{font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--gold);letter-spacing:0.16em;text-transform:uppercase;margin-bottom:32px}
+.login-card{
+  background:rgba(250,243,232,0.06);
+  border:1px solid rgba(200,150,42,0.25);
+  border-radius:18px;padding:36px 32px;
+  width:100%;backdrop-filter:blur(16px);
+}
+.lf{display:flex;flex-direction:column;gap:5px;margin-bottom:16px}
+.lf label{font-family:'DM Mono',monospace;font-size:0.68rem;color:rgba(250,243,232,0.55);letter-spacing:0.10em;text-transform:uppercase}
+.lf input{
+  background:rgba(255,255,255,0.07);border:1px solid rgba(200,150,42,0.28);
+  border-radius:9px;padding:12px 15px;font-family:'DM Sans',sans-serif;
+  font-size:0.95rem;color:var(--cream);outline:none;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+.lf input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,150,42,0.15)}
+.lf input::placeholder{color:rgba(250,243,232,0.25)}
+.btn-login{
+  width:100%;padding:13px;border-radius:10px;border:none;cursor:pointer;
+  background:var(--gold);color:var(--cafe);
+  font-family:'DM Mono',monospace;font-size:0.82rem;font-weight:500;letter-spacing:0.10em;
+  margin-top:6px;transition:all 0.2s;
+}
+.btn-login:hover{background:var(--gold-l);transform:translateY(-1px);box-shadow:0 6px 20px rgba(200,150,42,0.35)}
+.login-err{font-family:'DM Mono',monospace;font-size:0.72rem;color:#FF8A8A;margin-top:12px;text-align:center;display:none}
+.login-hint{margin-top:20px;text-align:center;font-family:'DM Mono',monospace;font-size:0.65rem;color:rgba(250,243,232,0.3);letter-spacing:0.08em}
+
+/* ═══════════════════════════════════════════
+   APP SHELL (hidden until login)
+═══════════════════════════════════════════ */
+#app{display:none;height:100%;flex-direction:column}
+#app.visible{display:flex}
+
+/* TOP BAR */
+.topbar{
+  height:var(--header-h);flex-shrink:0;
+  background:var(--cafe);
+  background-image:linear-gradient(90deg,#1C0A04,#3D1C0A 40%,#6B3318);
+  display:flex;align-items:center;padding:0 20px;gap:14px;
+  position:relative;z-index:100;
+  box-shadow:0 2px 12px rgba(0,0,0,0.3);
+}
+.topbar-logo{display:flex;align-items:center;gap:11px;min-width:var(--sidebar);padding-right:20px}
+.tl-icon{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--cafe3));
+  display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;
+  box-shadow:0 2px 10px rgba(200,150,42,0.35);
+}
+.tl-text{line-height:1.1}
+.tl-text strong{font-family:'Fraunces',serif;font-size:1rem;color:var(--cream);display:block}
+.tl-text span{font-family:'DM Mono',monospace;font-size:0.60rem;color:var(--gold);letter-spacing:0.12em;text-transform:uppercase}
+.topbar-center{flex:1;display:flex;align-items:center;gap:4px}
+.tab{
+  padding:7px 16px;border-radius:7px;border:none;cursor:pointer;
+  font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;
+  background:transparent;color:rgba(250,243,232,0.55);
+  transition:all 0.2s;display:flex;align-items:center;gap:6px;
+}
+.tab:hover{background:rgba(255,255,255,0.08);color:var(--cream)}
+.tab.active{background:rgba(200,150,42,0.20);color:var(--gold-l);border:1px solid rgba(200,150,42,0.25)}
+.topbar-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.user-badge{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);
+  border-radius:8px;padding:5px 12px;
+  font-family:'DM Mono',monospace;font-size:0.70rem;color:rgba(250,243,232,0.7);
+}
+.btn-exit{
+  padding:7px 14px;border-radius:7px;border:1px solid rgba(255,100,100,0.20);
+  background:rgba(122,21,21,0.35);color:#FFAAAA;cursor:pointer;
+  font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.08em;transition:all 0.2s;
+}
+.btn-exit:hover{background:rgba(122,21,21,0.6)}
+
+/* BODY AREA */
+.app-body{flex:1;overflow:hidden;display:flex;position:relative}
+
+/* ═══════════════════════════════════════════
+   VIEWS
+═══════════════════════════════════════════ */
+.view{position:absolute;inset:0;overflow-y:auto;display:none;background:var(--cream)}
+.view.active{display:block}
+
+/* ═══════════════════════════════════════════
+   FORMULARIO VIEW
+═══════════════════════════════════════════ */
+.form-hero{
+  background:linear-gradient(135deg,#1C0A04,#3D1C0A 60%,#6B3318);
+  padding:24px 28px 18px;
+}
+.fh-inner{max-width:840px;margin:0 auto}
+.fh-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.fh-top h2{font-family:'Fraunces',serif;font-size:1.2rem;color:var(--cream)}
+.fh-top p{font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--gold);letter-spacing:0.12em;text-transform:uppercase;margin-top:2px}
+.prog-bar{height:3px;background:rgba(255,255,255,0.12);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-l));border-radius:2px;width:0;transition:width 0.4s ease}
+.prog-label{display:flex;justify-content:space-between;margin-bottom:5px}
+.prog-label span{font-family:'DM Mono',monospace;font-size:0.63rem;color:rgba(250,243,232,0.5);letter-spacing:0.08em}
+
+.form-container{max-width:840px;margin:0 auto;padding:0 20px 80px}
+
+/* ZONE STRIP */
+.zone-strip{
+  background:white;border:1px solid rgba(200,150,42,0.18);
+  border-radius:var(--radius);margin-top:20px;overflow:hidden;
+  display:flex;align-items:center;padding:14px 20px;gap:14px;flex-wrap:wrap;
+  box-shadow:var(--shadow-sm);
+}
+.zone-strip label{font-family:'DM Mono',monospace;font-size:0.70rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--cafe2);font-weight:500}
+.zone-strip select{
+  border:1.5px solid var(--cafe3);border-radius:8px;padding:8px 14px;
+  font-family:'DM Sans',sans-serif;font-size:0.92rem;color:var(--cafe);
+  background:var(--cream);outline:none;cursor:pointer;min-width:200px;
+  transition:border-color 0.2s,box-shadow 0.2s;flex:1;
+}
+.zone-strip select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,150,42,0.12)}
+
+/* CARDS */
+.card{
+  background:white;border:1px solid rgba(200,150,42,0.15);
+  border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  margin-top:16px;overflow:hidden;
+  animation:rise 0.4s ease both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.12s}
+.card:nth-child(4){animation-delay:.18s}.card:nth-child(5){animation-delay:.24s}
+.card:nth-child(6){animation-delay:.30s}
+.ch{padding:11px 18px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--cream2)}
+.ch.cc{background:var(--cafe)}.ch.cv{background:var(--verde)}.ch.cd{background:#0F0804}
+.ch h3{font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:white;font-weight:500}
+.cb{padding:18px}
+
+/* FORM GRID */
+.fg{display:grid;gap:13px}
+.fg.c2{grid-template-columns:1fr 1fr}
+.fg.c3{grid-template-columns:1fr 1fr 1fr}
+.fg.c4{grid-template-columns:1fr 1fr 1fr 1fr}
+@media(max-width:600px){.fg.c3,.fg.c4{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){[style*="grid-template-columns:1fr 1fr 1fr 1fr"]{grid-template-columns:1fr 1fr!important}}
+@media(max-width:400px){.fg.c2,.fg.c3,.fg.c4{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:0.70rem;font-weight:600;color:var(--cafe2);letter-spacing:0.07em;text-transform:uppercase}
+.f input,.f select{
+  border:1.5px solid var(--cream3);border-radius:8px;padding:9px 12px;
+  font-family:'DM Sans',sans-serif;font-size:0.90rem;color:var(--ink);background:var(--cream);outline:none;
+  transition:border-color 0.2s,box-shadow 0.2s,background 0.2s;
+}
+.f input:focus,.f select:focus{border-color:var(--gold);background:white;box-shadow:0 0 0 3px rgba(200,150,42,0.12)}
+.f input.hi{background:#FFFBF0;border-color:rgba(200,150,42,0.45);font-weight:600}
+.sep{height:1px;background:var(--cream2);margin:4px 0}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+input[type=number]{-moz-appearance:textfield}
+
+/* MALLAS TABLE */
+.tw{overflow-x:auto;border-radius:10px;border:1px solid var(--cream3)}
+table.mt{width:100%;border-collapse:collapse;font-size:0.80rem;min-width:640px}
+.mt thead th{padding:8px 6px;text-align:center;font-family:'DM Mono',monospace;font-size:0.62rem;font-weight:500;letter-spacing:0.08em;color:white}
+.mt thead th.hm{background:var(--cafe)} .mt thead th.hs{background:var(--verde)}
+.mt thead th.hg1{background:var(--cafe2)} .mt thead th.hg2{background:#7B3A10}
+.mt thead th.hp{background:var(--morado)}
+.mt tbody td{padding:3px 3px;text-align:center;border-bottom:1px solid var(--cream2)}
+.mt tbody tr:last-child td{border-bottom:none}
+.mt tbody tr:nth-child(even) td{background:#FDFAF4}
+.mt tbody tr:hover td{background:#FFF8EC}
+.mt tbody td.mc{background:var(--cream2)!important;font-family:'DM Mono',monospace;font-weight:600;font-size:0.85rem;color:var(--cafe);min-width:38px}
+.mt input[type=number]{width:60px;border:1.5px solid var(--cream3);border-radius:5px;padding:5px 4px;font-family:'DM Mono',monospace;font-size:0.78rem;text-align:center;background:white;outline:none;transition:border-color 0.2s}
+.mt input[type=number]:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(200,150,42,0.12)}
+.mt input.is{border-color:rgba(46,107,26,0.4);background:var(--verde-p)}
+.mt input.ip{border-color:rgba(74,26,122,0.3);background:var(--morado-p)}
+.mt tfoot td{background:var(--cafe)!important;color:white!important;font-family:'DM Mono',monospace;font-size:0.75rem;padding:7px 6px!important;text-align:center}
+.mt tfoot td.tl{text-align:left;padding-left:10px!important}
+
+/* RESULTADOS */
+.rg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:520px){.rg{grid-template-columns:1fr 1fr}}
+.rc{border-radius:10px;padding:16px 12px;text-align:center;border:1.5px solid transparent}
+.rc.rv{background:var(--verde-p);border-color:rgba(46,107,26,0.22)}
+.rc.ra{background:#FFF8E0;border-color:rgba(200,150,42,0.28)}
+.rc.rr{background:var(--rojo-p);border-color:rgba(122,21,21,0.22)}
+.rc .rl{font-family:'DM Mono',monospace;font-size:0.62rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:7px}
+.rc.rv .rl{color:var(--verde2)}.rc.ra .rl{color:#7A5800}.rc.rr .rl{color:var(--rojo)}
+.rc .rv2{font-family:'Fraunces',serif;font-size:1.9rem;font-weight:700;line-height:1}
+.rc.rv .rv2{color:var(--verde)}.rc.ra .rv2{color:#7A5800}.rc.rr .rv2{color:var(--rojo)}
+.rc .rsub{font-size:0.70rem;opacity:0.55;margin-top:3px}
+.rpill{display:inline-block;margin-top:7px;border-radius:5px;padding:3px 9px;font-family:'DM Mono',monospace;font-size:0.68rem;font-weight:500}
+.rc.rv .rpill{background:rgba(46,107,26,0.10);color:var(--verde2)}
+.rc.ra .rpill{background:rgba(200,150,42,0.13);color:#7A5800}
+.rc.rr .rpill{background:rgba(122,21,21,0.08);color:var(--rojo)}
+
+/* FORM BUTTONS */
+.fbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:24px;padding-bottom:20px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:12px 24px;border-radius:9px;border:none;cursor:pointer;font-family:'DM Mono',monospace;font-size:0.76rem;font-weight:500;letter-spacing:0.08em;transition:all 0.2s}
+.btn-save{background:var(--verde);color:white;box-shadow:0 4px 14px rgba(26,61,15,0.28)}
+.btn-save:hover{background:var(--verde2);transform:translateY(-2px)}
+.btn-save:disabled{opacity:0.45;cursor:not-allowed;transform:none}
+.btn-cl{background:var(--cafe);color:white;box-shadow:0 4px 14px rgba(61,28,10,0.22)}
+.btn-cl:hover{background:var(--cafe2);transform:translateY(-2px)}
+.spin{display:none;width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:sp 0.7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ═══════════════════════════════════════════
+   ADMIN VIEW
+═══════════════════════════════════════════ */
+.admin-container{max-width:1080px;margin:0 auto;padding:24px 20px 60px}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+@media(max-width:680px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:white;border:1px solid rgba(200,150,42,0.16);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm)}
+.stat .sl{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--cafe2);margin-bottom:7px}
+.stat .sv{font-family:'Fraunces',serif;font-size:1.9rem;font-weight:700;color:var(--cafe);line-height:1}
+.stat .ss{font-size:0.72rem;color:#999;margin-top:3px}
+
+/* FILTERS */
+.filt-card{background:white;border:1px solid rgba(200,150,42,0.16);border-radius:var(--radius);box-shadow:var(--shadow-sm);margin-bottom:16px;overflow:hidden}
+.filt-head{background:var(--cafe2);padding:11px 18px;display:flex;align-items:center;gap:8px}
+.filt-head h3{font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:white;font-weight:500}
+.filt-body{padding:16px 18px}
+.filters{display:grid;grid-template-columns:repeat(4,1fr) auto auto;gap:10px;align-items:end}
+@media(max-width:720px){.filters{grid-template-columns:1fr 1fr}}
+.ff{display:flex;flex-direction:column;gap:4px}
+.ff label{font-size:0.68rem;font-weight:600;color:var(--cafe2);letter-spacing:0.07em;text-transform:uppercase}
+.ff input,.ff select{border:1.5px solid var(--cream3);border-radius:8px;padding:8px 11px;font-family:'DM Sans',sans-serif;font-size:0.86rem;color:var(--ink);background:var(--cream);outline:none;transition:border-color 0.2s}
+.ff input:focus,.ff select:focus{border-color:var(--gold);background:white;box-shadow:0 0 0 3px rgba(200,150,42,0.10)}
+.btn-f{padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-family:'DM Mono',monospace;font-size:0.70rem;letter-spacing:0.08em;transition:all 0.2s;white-space:nowrap}
+.btn-f.apply{background:var(--cafe);color:white}.btn-f.apply:hover{background:var(--cafe2)}
+.btn-f.exp{background:var(--verde-p);color:var(--verde);border:1.5px solid rgba(46,107,26,0.30)}.btn-f.exp:hover{background:#D0E8C8}
+
+/* TABLE */
+.tbl-card{background:white;border:1px solid rgba(200,150,42,0.16);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden}
+.tbl-head{background:var(--cafe);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.tbl-head h3{font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:white;font-weight:500}
+.tbl-count{font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--gold)}
+.tw2{overflow-x:auto}
+table.reg{width:100%;border-collapse:collapse;font-size:0.80rem;min-width:860px}
+.reg thead th{padding:10px 11px;text-align:left;background:var(--cream2);font-family:'DM Mono',monospace;font-size:0.64rem;font-weight:500;letter-spacing:0.10em;text-transform:uppercase;color:var(--cafe2);border-bottom:2px solid var(--cream3);white-space:nowrap;cursor:pointer;user-select:none}
+.reg thead th:hover{background:var(--cream3)}
+.reg tbody td{padding:9px 11px;border-bottom:1px solid var(--cream2);vertical-align:middle}
+.reg tbody tr:last-child td{border-bottom:none}
+.reg tbody tr:hover td{background:#FFF8EC}
+.reg tbody tr:nth-child(even) td{background:#FDFAF4}
+.reg tbody tr:nth-child(even):hover td{background:#FFF8EC}
+.ztag{display:inline-block;padding:3px 9px;border-radius:20px;font-family:'DM Mono',monospace;font-size:0.65rem;font-weight:500;background:var(--cream2);color:var(--cafe2);white-space:nowrap}
+.vg{color:var(--verde2);font-weight:600;font-family:'DM Mono',monospace}
+.vr{color:var(--rojo);font-weight:600;font-family:'DM Mono',monospace}
+.va{color:#7A5800;font-weight:600;font-family:'DM Mono',monospace}
+.vm{font-family:'DM Mono',monospace;font-size:0.78rem}
+.btn-d{padding:5px 11px;border-radius:6px;border:1px solid var(--cafe3);background:white;color:var(--cafe2);cursor:pointer;font-family:'DM Mono',monospace;font-size:0.64rem;letter-spacing:0.08em;transition:all 0.15s}
+.btn-d:hover{background:var(--cream);border-color:var(--cafe)}
+.empty-state{text-align:center;padding:50px 20px;color:#999}
+.empty-state .ei{font-size:2.5rem;margin-bottom:10px}
+.empty-state p{font-family:'DM Mono',monospace;font-size:0.75rem;letter-spacing:0.08em}
+.loading-state{text-align:center;padding:40px}
+.ldots{display:inline-flex;gap:5px}
+.ldot{width:7px;height:7px;border-radius:50%;background:var(--cafe3);animation:ld 1.2s ease infinite}
+.ldot:nth-child(2){animation-delay:.2s}.ldot:nth-child(3){animation-delay:.4s}
+@keyframes ld{0%,80%,100%{opacity:0.2}40%{opacity:1}}
+
+/* PAGINATION */
+.pgn{display:flex;align-items:center;justify-content:center;gap:6px;padding:14px;border-top:1px solid var(--cream2)}
+.pgbtn{padding:5px 12px;border-radius:7px;border:1.5px solid var(--cream3);background:white;color:var(--cafe2);cursor:pointer;font-family:'DM Mono',monospace;font-size:0.70rem;transition:all 0.15s}
+.pgbtn:hover{background:var(--cream);border-color:var(--cafe3)}
+.pgbtn:disabled{opacity:0.30;cursor:not-allowed}
+.pgbtn.cur{background:var(--cafe);color:white;border-color:var(--cafe)}
+.pginfo{font-family:'DM Mono',monospace;font-size:0.68rem;color:#AAA;margin:0 4px}
+
+/* ═══════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════ */
+#modal-overlay{
+  position:fixed;inset:0;z-index:800;
+  background:rgba(28,16,8,0.65);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+#modal-overlay.open{display:flex}
+.modal{background:white;border-radius:16px;width:100%;max-width:660px;max-height:88vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,0.28)}
+.modal-h{background:var(--cafe);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1}
+.modal-h h3{font-family:'Fraunces',serif;font-size:1.1rem;color:var(--cream)}
+.modal-x{background:rgba(255,255,255,0.10);border:none;border-radius:6px;padding:6px 12px;color:var(--cream);cursor:pointer;font-size:1rem;transition:background 0.2s}
+.modal-x:hover{background:rgba(255,255,255,0.20)}
+.modal-b{padding:20px}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.mi{background:var(--cream);border-radius:8px;padding:10px 13px}
+.mi .mk{font-family:'DM Mono',monospace;font-size:0.63rem;letter-spacing:0.10em;text-transform:uppercase;color:var(--cafe2);margin-bottom:3px}
+.mi .mv{font-size:0.90rem;font-weight:500}
+.msep{height:1px;background:var(--cream2);margin:14px 0}
+.mtbl{width:100%;border-collapse:collapse;font-size:0.74rem}
+.mtbl th{background:var(--cafe2);color:white;padding:6px 7px;font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.08em;text-align:center}
+.mtbl td{padding:5px 7px;text-align:center;border-bottom:1px solid var(--cream2);font-family:'DM Mono',monospace;font-size:0.72rem}
+.mtbl tr:last-child td{border-bottom:none}
+.mtbl tr:nth-child(even) td{background:#FDFAF4}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+.toast{position:fixed;bottom:22px;right:22px;padding:13px 20px;border-radius:10px;font-family:'DM Mono',monospace;font-size:0.75rem;box-shadow:0 8px 28px rgba(0,0,0,0.20);transform:translateY(80px);opacity:0;transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);z-index:1000;color:white;max-width:300px}
+.toast.ok{background:var(--verde2)}.toast.err{background:var(--rojo)}.toast.show{transform:translateY(0);opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ═══════ LOGIN ═══════ -->
+<div id="screen-login">
+  <div class="login-wrap">
+    <div class="login-logo">☕</div>
+    <h1 class="login-title">Microlotes CPC</h1>
+    <p class="login-sub">Registro de Microlotes — CPC</p>
+    <div class="login-card">
+      <div class="lf"><label>Usuario</label><input type="text" id="lu" placeholder="usuario" autocomplete="username"></div>
+      <div class="lf"><label>Contraseña</label><input type="password" id="lp" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn-login" onclick="doLogin()">Ingresar →</button>
+      <div class="login-err" id="lerr">⚠️ Credenciales incorrectas</div>
+    </div>
+    <div class="login-hint">Fieles de compra: usa tus credenciales de zona</div>
+  </div>
+</div>
+
+<!-- ═══════ APP ═══════ -->
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="tl-icon">☕</div>
+      <div class="tl-text">
+        <strong>Microlotes CPC</strong>
+        <span>Registro de Microlotes</span>
+      </div>
+    </div>
+    <div class="topbar-center">
+      <button class="tab active" id="tab-form" onclick="switchView('form')">🌱 Microlotes</button>
+      <button class="tab" id="tab-pretrilla" onclick="switchView('pretrilla')">📦 Envíos de Lotes</button>
+      <button class="tab" id="tab-cataciones" onclick="switchView('cataciones')">☕ Cataciones Diarias</button>
+      <button class="tab" id="tab-contratos" onclick="switchView('contratos')">📄 Contratos</button>
+      <button class="tab" id="tab-admin" onclick="switchView('admin')" id="tab-admin-btn">🖥️ Administrador</button>
+    </div>
+    <div class="topbar-right">
+      <div class="user-badge">👤 <span id="username-display">—</span></div>
+      <button class="btn-exit" onclick="cerrarSesion()">⏻ Salir</button>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="app-body">
+
+    <!-- ── VISTA FORMULARIO ── -->
+    <div class="view active" id="view-form">
+      <div class="form-hero">
+        <div class="fh-inner">
+          <div class="fh-top">
+            <div>
+              <h2>Registro de Microlotes</h2>
+              <p>Fiel de compra — Diligenciar por microlote</p>
+            </div>
+          </div>
+          <div class="prog-label">
+            <span>Progreso</span><span id="pct-lbl">0%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" id="prog"></div></div>
+        </div>
+      </div>
+
+      <div class="form-container">
+
+        <!-- ZONA -->
+        <div class="zone-strip card" style="flex-direction:row">
+          <label>📍 Zona:</label>
+          <select id="zona" required>
+            <option value="">— Seleccionar zona —</option>
+            <option>Huila</option><option>Nariño</option><option>Cauca</option>
+            <option>Tolima</option><option>Antioquia</option><option>Caldas</option>
+            <option>Risaralda</option><option>Quindío</option><option>Cundinamarca</option>
+            <option>Boyacá</option><option>Santander</option>
+            <option>Norte de Santander</option><option>Magdalena</option>
+          </select>
+        </div>
+
+        <!-- IDENTIFICACIÓN -->
+        <div class="card">
+          <div class="ch cc"><span>📋</span><h3>Identificación del Lote</h3></div>
+          <div class="cb">
+            <div class="fg c3">
+              <div class="f"><label>Producto CPC</label><input type="text" id="producto" placeholder="Ej: CPC-01"></div>
+              <div class="f"><label>Fecha</label><input type="date" id="fecha"></div>
+              <div class="f"><label>Remisión</label><input type="text" id="remision" placeholder="N° remisión"></div>
+            </div>
+            <div class="sep"></div>
+            <div class="fg c3">
+              <div class="f"><label>Productor</label><input type="text" id="productor" placeholder="Nombre completo"></div>
+              <div class="f"><label>Ubicación / Finca</label><input type="text" id="ubicacion" placeholder="Vereda / Finca"></div>
+              <div class="f"><label>Peso del Lote (Kg)</label><input type="number" id="pesoLote" class="hi" placeholder="3300" min="0"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PARÁMETROS -->
+        <div class="card">
+          <div class="ch cv"><span>🌡️</span><h3>Parámetros de la Muestra</h3></div>
+          <div class="cb">
+            <div class="fg c4">
+              <div class="f"><label>Muestra (gr)</label><input type="number" id="muestra" class="hi" value="250" min="0"></div>
+              <div class="f"><label>Almendra Total (gr)</label><input type="number" id="almendraTotal" class="hi" placeholder="205" min="0"></div>
+              <div class="f"><label>Humedad %</label><input type="number" id="humedad" class="hi" placeholder="10.4" min="0" max="100" step="0.1"></div>
+              <div class="f"><label>AW</label><input type="number" id="aw" class="hi" placeholder="0.65" min="0" max="1" step="0.01"></div>
+            </div>
+            <div class="sep"></div>
+            <div class="fg c2">
+              <div class="f"><label>Granos Pelados (gr)</label><input type="number" id="granosPelados" placeholder="0" min="0"></div>
+              <div class="f"><label>Equipo de Trilla</label><input type="text" id="equipoTrilla" placeholder="Nombre del equipo"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MALLAS -->
+        <div class="card">
+          <div class="ch cd"><span>⚖️</span><h3>Clasificación por Mallas y Defectos</h3></div>
+          <div class="cb">
+            <div class="tw">
+              <table class="mt">
+                <thead>
+                  <tr>
+                    <th class="hm" rowspan="2">Malla</th>
+                    <th class="hs" rowspan="2">Alm. Sana<br>(gr)</th>
+                    <th class="hg1" colspan="2">1er Grupo — Negros</th>
+                    <th class="hg1" colspan="2">1er Grupo — Avinagrados</th>
+                    <th class="hg2" colspan="2">2do Grupo — Partidos</th>
+                    <th class="hg2" colspan="2">2do Grupo — Brocas</th>
+                    <th class="hp">Pasilla<br>(gr)</th>
+                  </tr>
+                  <tr>
+                    <th class="hg1">Gr</th><th class="hg1">Granos</th>
+                    <th class="hg1">Gr</th><th class="hg1">Granos</th>
+                    <th class="hg2">Gr</th><th class="hg2">Granos</th>
+                    <th class="hg2">Gr</th><th class="hg2">Granos</th>
+                    <th class="hp"></th>
+                  </tr>
+                </thead>
+                <tbody id="tbody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td class="tl" colspan="2">TOTAL</td>
+                    <td id="t-ng">—</td><td id="t-ngr">—</td>
+                    <td id="t-ag">—</td><td id="t-agr">—</td>
+                    <td id="t-pg">—</td><td id="t-pgr">—</td>
+                    <td id="t-bg">—</td><td id="t-bgr">—</td>
+                    <td id="t-pa">—</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESULTADOS -->
+        <div class="card">
+          <div class="ch cv"><span>📊</span><h3>Resultados Calculados</h3></div>
+          <div class="cb">
+            <div class="rg">
+              <div class="rc rv">
+                <div class="rl">Almendra Sana</div>
+                <div class="rv2" id="r-sana">—</div>
+                <div class="rsub">gramos</div>
+                <div><span class="rpill" id="r-sp">—%</span> <span class="rpill" id="r-fr">FR —%</span></div>
+              </div>
+              <div class="rc ra">
+                <div class="rl">Pasilla Total</div>
+                <div class="rv2" id="r-pas">—</div>
+                <div class="rsub">gramos</div>
+                <span class="rpill" id="r-pp">—%</span>
+              </div>
+              <div class="rc rr">
+                <div class="rl">Defectuosos</div>
+                <div class="rv2" id="r-def">—</div>
+                <div class="rsub">1er + 2do grupo</div>
+                <span class="rpill" id="r-dp">—%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTONES -->
+        <div class="fbtns">
+          <button class="btn btn-save" id="btnG" onclick="guardar()">
+            <div class="spin" id="spin"></div>
+            <span id="btnTxt">💾 Guardar Registro</span>
+          </button>
+          <button class="btn btn-cl" onclick="limpiarForm()">🔄 Nuevo Registro</button>
+        </div>
+
+      </div>
+    </div><!-- /view-form -->
+
+    <!-- ── VISTA ADMIN ── -->
+    <div class="view" id="view-admin">
+      <div class="admin-container">
+
+        <!-- STATS -->
+        <div class="stats">
+          <div class="stat"><div class="sl">Total Registros</div><div class="sv" id="st-tot">—</div><div class="ss">en base de datos</div></div>
+          <div class="stat"><div class="sl">Zonas activas</div><div class="sv" id="st-zon">—</div><div class="ss">con registros</div></div>
+          <div class="stat"><div class="sl">Prom. Alm. Sana</div><div class="sv" id="st-san">—</div><div class="ss">% sobre muestra</div></div>
+          <div class="stat"><div class="sl">Último registro</div><div class="sv" id="st-ult">—</div><div class="ss" id="st-ultz"></div></div>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="filt-card">
+          <div class="filt-head"><span>🔍</span><h3>Filtros</h3></div>
+          <div class="filt-body">
+            <div class="filters">
+              <div class="ff">
+                <label>Zona</label>
+                <select id="fz">
+                  <option value="">Todas</option>
+                  <option>Huila</option><option>Nariño</option><option>Cauca</option>
+                  <option>Tolima</option><option>Antioquia</option><option>Caldas</option>
+                  <option>Risaralda</option><option>Quindío</option><option>Cundinamarca</option>
+                  <option>Boyacá</option><option>Santander</option>
+                  <option>Norte de Santander</option><option>Magdalena</option>
+                </select>
+              </div>
+              <div class="ff"><label>Fecha desde</label><input type="date" id="fd"></div>
+              <div class="ff"><label>Fecha hasta</label><input type="date" id="fh"></div>
+              <div class="ff"><label>Productor / Remisión</label><input type="text" id="ft" placeholder="Buscar..."></div>
+              <button class="btn-f apply" onclick="filtrar()">Aplicar</button>
+              <button class="btn-f exp" onclick="exportCSV()">📥 CSV</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABLA -->
+        <div class="tbl-card">
+          <div class="tbl-head">
+            <h3>📋 Registros</h3>
+            <span class="tbl-count" id="tbl-cnt">—</span>
+          </div>
+          <div class="tw2">
+            <table class="reg">
+              <thead>
+                <tr>
+                  <th onclick="srt('fecha')">Fecha ↕</th>
+                  <th>Módulo</th>
+                  <th onclick="srt('zona')">Zona ↕</th>
+                  <th>Productor</th>
+                  <th>Remisión</th>
+                  <th>Peso Kg</th>
+                  <th>Humedad%</th>
+                  <th onclick="srt('resultados.sana_pct')">Sana% ↕</th>
+                  <th>FR%</th>
+                  <th>Pasilla%</th>
+                  <th>Defect%</th>
+                  <th>Contrato</th>
+                  <th>Ver</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-body">
+                <tr><td colspan="11"><div class="loading-state"><div class="ldots"><div class="ldot"></div><div class="ldot"></div><div class="ldot"></div></div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pgn" id="pgn"></div>
+        </div>
+
+      </div>
+    </div><!-- /view-admin -->
+    <!-- ── VISTA CONTRATOS ── -->
+    <div class="view" id="view-contratos">
+      <div class="admin-container">
+
+        <!-- Crear contrato -->
+        <div class="filt-card" style="margin-bottom:20px">
+          <div class="filt-head"><span>📄</span><h3>Nuevo Contrato</h3></div>
+          <div class="filt-body">
+            <div class="filters" style="align-items:flex-end">
+              <div class="ff" style="flex:2">
+                <label>Nombre del Contrato</label>
+                <input type="text" id="ct-nombre" placeholder="Ej: Contrato Huila Especial 2026">
+              </div>
+              <div class="ff" style="flex:1">
+                <label>Kg del Contrato</label>
+                <input type="number" id="ct-kg" placeholder="0" min="0" step="0.1">
+              </div>
+              <div class="ff" style="flex:1">
+                <label>Fecha</label>
+                <input type="date" id="ct-fecha">
+              </div>
+              <div class="ff" style="flex:1.5">
+                <label>Descripción (opcional)</label>
+                <input type="text" id="ct-desc" placeholder="Notas...">
+              </div>
+              <button class="btn-f apply" onclick="guardarContrato()" style="white-space:nowrap">
+                <span id="spinCT" style="display:none">⏳</span> ＋ Crear Contrato
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista de contratos -->
+        <div class="tbl-card">
+          <div class="tbl-head">
+            <h3>📄 Contratos</h3>
+            <span class="tbl-count" id="ct-cnt">—</span>
+          </div>
+          <div class="tw2">
+            <table class="reg">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Nombre del Contrato</th>
+                  <th>Kg Contrato</th>
+                  <th>Kg Asignados</th>
+                  <th>Kg Pendientes</th>
+                  <th>Avance</th>
+                  <th>Registros</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="ct-body">
+                <tr><td colspan="8"><div class="loading-state"><div class="ldots"><div class="ldot"></div><div class="ldot"></div><div class="ldot"></div></div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /view-contratos -->
+
+
+
+
+    <!-- ── VISTA PRETRILLA ── -->
+    <div class="view" id="view-pretrilla">
+      <div class="form-hero">
+        <div class="fh-inner">
+          <div class="fh-top">
+            <div>
+              <h2>Control Muestra Café Pergamino y de Pretrilla</h2>
+              <p>GI-FCMPT-TRI-01 — Fiel de compra</p>
+            </div>
+          </div>
+          <div class="prog-label">
+            <span>Progreso</span><span id="pct2-lbl">0%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" id="prog2"></div></div>
+        </div>
+      </div>
+
+      <div class="form-container">
+
+        <!-- ZONA -->
+        <div class="zone-strip card" style="flex-direction:row">
+          <label>&#x1F4CD; Zona:</label>
+          <select id="pt-zona" required>
+            <option value="">— Seleccionar zona —</option>
+            <option>Huila</option><option>Nariño</option><option>Cauca</option>
+            <option>Tolima</option><option>Antioquia</option><option>Caldas</option>
+            <option>Risaralda</option><option>Quindío</option><option>Cundinamarca</option>
+            <option>Boyacá</option><option>Santander</option>
+            <option>Norte de Santander</option><option>Magdalena</option>
+          </select>
+        </div>
+
+        <!-- ENCABEZADO -->
+        <div class="card">
+          <div class="ch cc"><span>&#x1F4CB;</span><h3>Identificación</h3></div>
+          <div class="cb">
+            <div class="fg c3">
+              <div class="f"><label>Fecha</label><input type="date" id="pt-fecha"></div>
+              <div class="f"><label>Agencia</label><input type="text" id="pt-agencia" placeholder="Nombre de la agencia"></div>
+              <div class="f"><label>Remisión</label><input type="text" id="pt-remision" placeholder="N° remisión"></div>
+            </div>
+            <div class="sep"></div>
+            <div class="fg c2">
+              <div class="f"><label>Programa</label><input type="text" id="pt-programa" placeholder="Nombre del programa"></div>
+              <div class="f"><label>Productor</label><input type="text" id="pt-productor" placeholder="Nombre del productor"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EMPAQUE Y PESO -->
+        <div class="card">
+          <div class="ch cv"><span>⚖️</span><h3>Empaque y Peso</h3></div>
+          <div class="cb">
+            <div class="fg c2">
+              <div class="f"><label>Sacos</label><input type="number" id="pt-sacos" class="hi" placeholder="0" min="0"></div>
+              <div class="f"><label>Tulas</label><input type="number" id="pt-tulas" class="hi" placeholder="0" min="0"></div>
+            </div>
+            <div class="fg c2" style="margin-top:13px">
+              <div class="f"><label>Big Bags</label><input type="number" id="pt-bigbags" class="hi" placeholder="0" min="0"></div>
+              <div class="f"><label>Destare (Kg)</label><input type="number" id="pt-destare" class="hi" placeholder="0" min="0" step="0.1"></div>
+            </div>
+            <div class="sep"></div>
+            <div class="fg c2">
+              <div class="f"><label>Peso Bruto (Kg)</label><input type="number" id="pt-pesobruto" class="hi" placeholder="0" min="0" step="0.1" oninput="calcPT()"></div>
+              <div class="f"><label>Peso Neto (Kg) — Auto</label><input type="number" id="pt-pesoneto" placeholder="0.00" readonly style="border:1.5px solid rgba(46,107,26,0.45);border-radius:8px;padding:9px 12px;background:var(--verde-p);color:var(--verde2);font-weight:700;font-family:'DM Mono',monospace;font-size:0.90rem;outline:none;width:100%"></div>
+            </div>
+            <div class="fg c2" style="margin-top:13px">
+              <div class="f"><label>Factor</label><input type="number" id="pt-factor" class="hi" placeholder="0.00" min="0" step="0.01"></div>
+              <div class="f"><label>% Humedad</label><input type="number" id="pt-humedad" class="hi" placeholder="0.0" min="0" max="100" step="0.1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESUMEN ALMENDRA -->
+        <div class="card">
+          <div class="ch cd"><span>🌾</span><h3>Resumen de Almendra</h3></div>
+          <div class="cb">
+            <div class="fg c2">
+              <div class="f"><label>Almendra Sana (gr)</label><input type="number" id="pt-almsana" class="hi" placeholder="0" min="0" step="0.1" oninput="calcPT()"></div>
+              <div class="f"><label>Pasilla Total (gr)</label><input type="number" id="pt-pasilla" class="hi" placeholder="0" min="0" step="0.1" oninput="calcPT()"></div>
+            </div>
+            <div class="fg c2" style="margin-top:13px">
+              <div class="f"><label>1er Grupo (gr)</label><input type="number" id="pt-g1" class="hi" placeholder="0" min="0" step="0.1" oninput="calcPT()"></div>
+              <div class="f"><label>2do Grupo (gr)</label><input type="number" id="pt-g2" class="hi" placeholder="0" min="0" step="0.1" oninput="calcPT()"></div>
+            </div>
+            <div class="sep"></div>
+            <div class="fg c2">
+              <div class="f"><label>Broca Total (gr)</label><input type="number" id="pt-brocatotal" placeholder="0" min="0" step="0.1" oninput="calcPT()" style="border:1.5px solid rgba(122,21,21,0.35);border-radius:8px;padding:9px 12px;background:var(--rojo-p);font-family:'DM Sans',sans-serif;font-size:0.90rem;outline:none;width:100%"></div>
+              <div class="f"><label>Broca Recompensada (gr)</label><input type="number" id="pt-brocarec" placeholder="0" min="0" step="0.1" oninput="calcPT()" style="border:1.5px solid rgba(122,21,21,0.35);border-radius:8px;padding:9px 12px;background:var(--rojo-p);font-family:'DM Sans',sans-serif;font-size:0.90rem;outline:none;width:100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABLA MALLAS PT -->
+        <div class="card">
+          <div class="ch cd"><span>&#x1F4CA;</span><h3>Clasificación por Mallas</h3></div>
+          <div class="cb">
+            <div class="tw">
+              <table class="mt" style="min-width:320px">
+                <thead>
+                  <tr>
+                    <th class="hm">Malla</th>
+                    <th class="hs">Almendra Sana (gr)</th>
+                    <th class="hp">Pasilla (gr)</th>
+                  </tr>
+                </thead>
+                <tbody id="pt-tbody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td class="tl">TOTAL</td>
+                    <td id="pt-t-sana">—</td>
+                    <td id="pt-t-pas">—</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESULTADOS PT -->
+        <div class="card">
+          <div class="ch cv"><span>&#x1F4CA;</span><h3>Resultados</h3></div>
+          <div class="cb">
+            <div class="rg">
+              <div class="rc rv">
+                <div class="rl">Almendra Sana</div>
+                <div class="rv2" id="pt-r-sana">—</div>
+                <div class="rsub">gramos totales</div>
+                <span class="rpill" id="pt-r-sp">—%</span>
+              </div>
+              <div class="rc rr">
+                <div class="rl">Broca Total</div>
+                <div class="rv2" id="pt-r-broca">—</div>
+                <div class="rsub">gramos</div>
+                <span class="rpill" id="pt-r-brop">—%</span>
+              </div>
+              <div class="rc ra">
+                <div class="rl">Broca Recompensada</div>
+                <div class="rv2" id="pt-r-brec">—</div>
+                <div class="rsub">gramos</div>
+                <span class="rpill" id="pt-r-brecp">—%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTONES -->
+        <div class="fbtns">
+          <button class="btn btn-save" id="btnPT" onclick="guardarPT()">
+            <div class="spin" id="spinPT"></div>
+            <span id="btnPTtxt">&#x1F4BE; Guardar Registro</span>
+          </button>
+          <button class="btn btn-cl" onclick="limpiarPT()">&#x1F504; Nuevo Registro</button>
+        </div>
+
+      </div>
+    </div><!-- /view-pretrilla -->
+
+
+    <!-- ── VISTA CATACIONES DIARIAS ── -->
+    <div class="view" id="view-cataciones">
+      <div class="form-hero">
+        <div class="fh-inner">
+          <div class="fh-top">
+            <div>
+              <h2>Cataciones Diarias</h2>
+              <p>Registro de evaluación sensorial por productor</p>
+            </div>
+          </div>
+          <div class="prog-label">
+            <span>Progreso</span><span id="pct3-lbl">0%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" id="prog3"></div></div>
+        </div>
+      </div>
+
+      <div class="form-container">
+
+        <!-- ZONA -->
+        <div class="zone-strip card" style="flex-direction:row">
+          <label>📍 Zona:</label>
+          <select id="cat-zona" required>
+            <option value="">— Seleccionar zona —</option>
+            <option>Huila</option><option>Nariño</option><option>Cauca</option>
+            <option>Tolima</option><option>Antioquia</option><option>Caldas</option>
+            <option>Risaralda</option><option>Quindío</option><option>Cundinamarca</option>
+            <option>Boyacá</option><option>Santander</option>
+            <option>Norte de Santander</option><option>Magdalena</option>
+          </select>
+        </div>
+
+        <!-- DATOS PRINCIPALES -->
+        <div class="card">
+          <div class="ch cc"><span>📋</span><h3>Datos del Productor</h3></div>
+          <div class="cb">
+            <div class="fg" style="grid-template-columns:1fr 1fr 1fr;gap:13px">
+              <div class="f">
+                <label>Fecha</label>
+                <input type="date" id="cat-fecha">
+              </div>
+              <div class="f">
+                <label>Agencia</label>
+                <input type="text" id="cat-agencia" placeholder="Nombre de la agencia">
+              </div>
+              <div class="f">
+                <label>Nombre del Productor</label>
+                <input type="text" id="cat-productor" placeholder="Nombre completo">
+              </div>
+            </div>
+            <div class="sep"></div>
+            <div class="fg" style="grid-template-columns:1fr 1fr;gap:13px">
+              <div class="f">
+                <label>Cédula (CC)</label>
+                <input type="text" id="cat-cc" placeholder="N° documento">
+              </div>
+              <div class="f">
+                <label>Kilogramos (Kg)</label>
+                <input type="number" id="cat-kg" class="hi" placeholder="0.0" min="0" step="0.1">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PARÁMETROS TÉCNICOS -->
+        <div class="card">
+          <div class="ch cv"><span>🌡️</span><h3>Parámetros Técnicos</h3></div>
+          <div class="cb">
+            <div class="fg" style="grid-template-columns:1fr 1fr;gap:13px">
+              <div class="f">
+                <label>Humedad %</label>
+                <input type="number" id="cat-humedad" class="hi" placeholder="0.0" min="0" max="100" step="0.1">
+              </div>
+              <div class="f">
+                <label>Factor</label>
+                <input type="number" id="cat-factor" class="hi" placeholder="0.00" min="0" step="0.01">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DESCRIPTOR Y ASIGNACIÓN -->
+        <div class="card">
+          <div class="ch cd"><span>🏷️</span><h3>Evaluación Sensorial</h3></div>
+          <div class="cb">
+            <div class="fg" style="grid-template-columns:1fr 1fr;gap:13px">
+              <div class="f">
+                <label>Descriptor</label>
+                <input type="text" id="cat-descriptor" placeholder="Ej: Floral, Cítrico, Caramelo...">
+              </div>
+              <div class="f">
+                <label>Puntaje</label>
+                <input type="number" id="cat-puntaje" class="hi" placeholder="0.00" min="0" max="100" step="0.25">
+              </div>
+            </div>
+            <div class="sep"></div>
+            <!-- ASIGNACIÓN con visual destacado -->
+            <div class="f" style="max-width:340px">
+              <label>Asignación</label>
+              <select id="cat-asignacion" style="border:2px solid var(--gold);border-radius:9px;padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;color:var(--cafe);background:white;outline:none;cursor:pointer;transition:border-color 0.2s,box-shadow 0.2s;width:100%" onchange="updateAsignacion()">
+                <option value="">— Seleccionar categoría —</option>
+                <option value="Mujeres">👩 Mujeres</option>
+                <option value="Premium">⭐ Premium</option>
+                <option value="Especial">🏆 Especial</option>
+              </select>
+            </div>
+            <!-- Badge de asignación -->
+            <div id="asig-badge" style="display:none;margin-top:14px">
+              <div id="asig-badge-inner" style="display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:30px;font-family:'DM Mono',monospace;font-size:0.85rem;font-weight:500;letter-spacing:0.06em;border:2px solid transparent;transition:all 0.3s">
+                <span id="asig-icon" style="font-size:1.3rem"></span>
+                <span id="asig-texto"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- OBSERVACIONES -->
+        <div class="card">
+          <div class="ch cc"><span>📝</span><h3>Observaciones</h3></div>
+          <div class="cb">
+            <div class="f">
+              <label>Notas adicionales</label>
+              <textarea id="cat-obs" placeholder="Observaciones de la catación..." style="border:1.5px solid var(--cream3);border-radius:8px;padding:10px 13px;font-family:'DM Sans',sans-serif;font-size:0.92rem;color:var(--ink);background:var(--cream);outline:none;resize:vertical;min-height:80px;width:100%;transition:border-color 0.2s,box-shadow 0.2s" onfocus="this.style.borderColor='var(--gold)';this.style.boxShadow='0 0 0 3px rgba(200,150,42,0.12)'" onblur="this.style.borderColor='var(--cream3)';this.style.boxShadow='none'"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTONES -->
+        <div class="fbtns">
+          <button class="btn btn-save" id="btnCAT" onclick="guardarCat()">
+            <div class="spin" id="spinCAT"></div>
+            <span id="btnCATtxt">💾 Guardar Catación</span>
+          </button>
+          <button class="btn btn-cl" onclick="limpiarCat()">🔄 Nueva Catación</button>
+        </div>
+
+      </div>
+    </div><!-- /view-cataciones -->
+  </div><!-- /app-body -->
+</div><!-- /app -->
+
+<!-- MODAL -->
+<div id="modal-overlay">
+  <div class="modal">
+    <div class="modal-h">
+      <h3 id="modal-title">Detalle</h3>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-b" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════
+     FIREBASE + LOGIC
+═══════════════════════════════════════════ -->
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+// ══════════════════════════════════════════
+// MODO DEMO — localStorage (sin Firebase)
+// ══════════════════════════════════════════
+const DB = {
+  _get(col){ try{ return JSON.parse(localStorage.getItem('cpc_'+col)||'[]'); }catch(e){ return []; } },
+  _save(col,data){ localStorage.setItem('cpc_'+col, JSON.stringify(data)); },
+  async addDoc(col, data){
+    const rows = this._get(col);
+    const id = 'id_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+    const row = { id, ...data, creadoEn: new Date().toISOString() };
+    rows.unshift(row);
+    this._save(col, rows);
+    return { id };
+  },
+  async getDocs(col){
+    const rows = this._get(col);
+    return { docs: rows.map(r=>({ id:r.id, data:()=>r })) };
+  },
+  async updateDoc(col, id, data){
+    const rows = this._get(col);
+    const idx = rows.findIndex(r=>r.id===id);
+    if(idx>=0) rows[idx] = {...rows[idx], ...data};
+    this._save(col, rows);
+  },
+  async deleteDoc(col, id){
+    const rows = this._get(col).filter(r=>r.id!==id);
+    this._save(col, rows);
+  }
+};
+
+// Compatibilidad con llamadas Firebase existentes
+const addDoc    = (col, data) => DB.addDoc(col._name, data);
+const getDocs   = (q) => DB.getDocs(q._col);
+const updateDoc = (ref, data) => DB.updateDoc(ref._col, ref._id, data);
+const deleteDoc = (ref) => DB.deleteDoc(ref._col, ref._id);
+const serverTimestamp = () => new Date().toISOString();
+const collection = (db, name) => ({ _name: name, _col: name });
+const fsDoc = (db, col, id) => ({ _col: col, _id: id });
+const query = (col) => ({ _col: col._name });
+const orderBy = () => null;
+const db = {};
+
+// Datos demo pre-cargados si no hay nada guardado
+(function seedDemo(){
+  if(DB._get('registros').length) return;
+  const demos = [
+    { id:'demo1', tipo:'microlote', _modulo:'Microlotes', zona:'Huila', fecha:'2026-03-01', productor:'Carlos Muñoz', remision:'REM-001', pesoLote:1200, humedad:11.5, aw:0.55, muestra:250, almendraTotal:245, resultados:{ sana_gr:196, sana_pct:80.0, sana_fr:78.2, pasilla_gr:24.5, pasilla_pct:10.0, defectuosos_gr:24.5, defectuosos_pct:10.0 }, registradoPor:'huila', creadoEn:new Date().toISOString() },
+    { id:'demo2', tipo:'microlote', _modulo:'Microlotes', zona:'Nariño', fecha:'2026-03-03', productor:'María López', remision:'REM-002', pesoLote:980, humedad:10.8, aw:0.52, muestra:250, almendraTotal:242, resultados:{ sana_gr:203.3, sana_pct:84.0, sana_fr:82.1, pasilla_gr:19.4, pasilla_pct:8.0, defectuosos_gr:19.4, defectuosos_pct:8.0 }, registradoPor:'narino', creadoEn:new Date().toISOString() },
+    { id:'demo3', tipo:'pretrilla', _modulo:'Envios de Lotes', zona:'Cauca', fecha:'2026-03-05', productor:'Juan Pérez', agencia:'Agencia Cauca', remision:'ENV-001', pesoBruto:5000, pesoNeto:4850, humedad:12.0, resultados:{ sana_gr:4120, sana_pct:85.0, pasilla_pct:8.0 }, registradoPor:'cauca', creadoEn:new Date().toISOString() },
+    { id:'demo4', tipo:'catacion', _modulo:'Cataciones', zona:'Tolima', fecha:'2026-03-07', productor:'Ana Gómez', agencia:'Agencia Tolima', kg:500, humedad:11.2, puntaje:86.5, asignacion:'Especial', descriptor:'Notas de frutos rojos, caramelo', registradoPor:'tolima', creadoEn:new Date().toISOString() },
+    { id:'demo5', tipo:'microlote', _modulo:'Microlotes', zona:'Antioquia', fecha:'2026-03-08', productor:'Luis Torres', remision:'REM-003', pesoLote:1500, humedad:11.0, aw:0.53, muestra:250, almendraTotal:248, resultados:{ sana_gr:210.8, sana_pct:85.0, sana_fr:83.5, pasilla_gr:17.4, pasilla_pct:7.0, defectuosos_gr:19.8, defectuosos_pct:8.0 }, registradoPor:'antioquia', creadoEn:new Date().toISOString() },
+  ];
+  localStorage.setItem('cpc_registros', JSON.stringify(demos));
+
+  const contratos = [
+    { id:'cont1', nombre:'Contrato Huila Especial 2026', kg:5000, fecha:'2026-03-01', descripcion:'Café especial Huila', kgAsignados:0, creadoEn:new Date().toISOString() },
+    { id:'cont2', nombre:'Contrato Nariño Premium', kg:3000, fecha:'2026-03-05', descripcion:'Microlotes Nariño', kgAsignados:0, creadoEn:new Date().toISOString() },
+  ];
+  localStorage.setItem('cpc_contratos', JSON.stringify(contratos));
+})();
+
+// ── CREDENCIALES ──
+// usuario → { pass, role: 'admin'|'catador', zona (solo catador) }
+const USERS = {
+  'admin':      { pass:'cpc2024',    role:'admin' },
+  'huila':      { pass:'zona01',     role:'catador', zona:'Huila' },
+  'narino':     { pass:'zona02',     role:'catador', zona:'Nariño' },
+  'cauca':      { pass:'zona03',     role:'catador', zona:'Cauca' },
+  'tolima':     { pass:'zona04',     role:'catador', zona:'Tolima' },
+  'antioquia':  { pass:'zona05',     role:'catador', zona:'Antioquia' },
+  'caldas':     { pass:'zona06',     role:'catador', zona:'Caldas' },
+  'risaralda':  { pass:'zona07',     role:'catador', zona:'Risaralda' },
+  'quindio':    { pass:'zona08',     role:'catador', zona:'Quindío' },
+  'cundinamarca':{ pass:'zona09',    role:'catador', zona:'Cundinamarca' },
+  'boyaca':     { pass:'zona10',     role:'catador', zona:'Boyacá' },
+  'santander':  { pass:'zona11',     role:'catador', zona:'Santander' },
+  'nortesantander':{ pass:'zona12',  role:'catador', zona:'Norte de Santander' },
+  'magdalena':  { pass:'zona13',     role:'catador', zona:'Magdalena' },
+};
+
+let currentUser = null;
+
+// ── LOGIN ──
+window.doLogin = function(){
+  const u = document.getElementById('lu').value.trim().toLowerCase();
+  const p = document.getElementById('lp').value;
+  const cred = USERS[u];
+  if(cred && cred.pass === p){
+    currentUser = { username:u, ...cred };
+    sessionStorage.setItem('cpc_session', JSON.stringify(currentUser));
+    document.getElementById('screen-login').style.display='none';
+    document.getElementById('app').classList.add('visible');
+    document.getElementById('username-display').textContent = u;
+    initApp();
+  } else {
+    document.getElementById('lerr').style.display='block';
+    document.getElementById('lp').value='';
+  }
+};
+
+window.cerrarSesion = function(){
+  sessionStorage.removeItem('cpc_session');
+  location.reload();
+};
+
+// Restore session
+const saved = sessionStorage.getItem('cpc_session');
+if(saved){
+  currentUser = JSON.parse(saved);
+  document.getElementById('screen-login').style.display='none';
+  document.getElementById('app').classList.add('visible');
+  document.getElementById('username-display').textContent = currentUser.username;
+  initApp();
+}
+
+function initApp(){
+  // Si catador: ocultar tab admin y pre-seleccionar zona
+  if(currentUser.role === 'catador'){
+    document.getElementById('tab-admin').style.display='none';
+    document.getElementById('tab-contratos').style.display='none';
+    // Microlotes zona
+    const sel = document.getElementById('zona');
+    sel.value = currentUser.zona;
+    sel.disabled = true;
+    // Pretrilla zona
+    const sel2 = document.getElementById('pt-zona');
+    if(sel2){ sel2.value = currentUser.zona; sel2.disabled = true; }
+    switchView('form');
+  } else {
+    document.getElementById('tab-admin').style.display='';
+    document.getElementById('tab-contratos').style.display='';
+    switchView('form');
+    cargarAdmin();
+  }
+  buildTable();
+  buildPTTable();
+  document.getElementById('fecha').valueAsDate = new Date();
+  const ptFecha = document.getElementById('pt-fecha');
+  if(ptFecha) ptFecha.valueAsDate = new Date();
+  document.querySelectorAll('#view-form input, #view-form select').forEach(el=>el.addEventListener('input', calcular));
+  calcular();
+  calcPT();
+}
+
+// ── NAVEGACIÓN ──
+window.switchView = function(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.getElementById('tab-'+v).classList.add('active');
+  if(v==='admin') cargarAdmin();
+};
+
+// ── MALLAS TABLE ──
+const MALLAS = [18,17,16,15,14,13,12,'D'];
+
+function buildTable(){
+  const tb = document.getElementById('tbody');
+  tb.innerHTML='';
+  MALLAS.forEach(m=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td class="mc">${m}</td>
+      <td><input type="number" class="is" data-m="${m}" data-c="sana"  min="0" step="0.1" placeholder="0"></td>
+      <td><input type="number"           data-m="${m}" data-c="ng"   min="0" step="0.1" placeholder="0"></td>
+      <td><input type="number"           data-m="${m}" data-c="ngr"  min="0" step="1"   placeholder="0"></td>
+      <td><input type="number"           data-m="${m}" data-c="ag"   min="0" step="0.1" placeholder="0"></td>
+      <td><input type="number"           data-m="${m}" data-c="agr"  min="0" step="1"   placeholder="0"></td>
+      <td><input type="number"           data-m="${m}" data-c="pg"   min="0" step="0.1" placeholder="0"></td>
+      <td><input type="number"           data-m="${m}" data-c="pgr"  min="0" step="1"   placeholder="0"></td>
+      <td><input type="number"           data-m="${m}" data-c="bg"   min="0" step="0.1" placeholder="0"></td>
+      <td><input type="number"           data-m="${m}" data-c="bgr"  min="0" step="1"   placeholder="0"></td>
+      <td><input type="number" class="ip" data-m="${m}" data-c="pa"  min="0" step="0.1" placeholder="0"></td>`;
+    tb.appendChild(tr);
+  });
+  document.querySelectorAll('#tbody input').forEach(i=>i.addEventListener('input',calcular));
+}
+
+function sumCol(c){ let s=0; document.querySelectorAll(`[data-c="${c}"]`).forEach(i=>s+=parseFloat(i.value)||0); return s; }
+const f2 = n => n.toFixed(2);
+const pc = (a,b) => b>0 ? ((a/b)*100).toFixed(2):'0.00';
+
+function calcular(){
+  const t={};
+  ['sana','ng','ngr','ag','agr','pg','pgr','bg','bgr','pa'].forEach(c=>t[c]=sumCol(c));
+  document.getElementById('t-ng').textContent   = f2(t.ng);
+  document.getElementById('t-ngr').textContent  = Math.round(t.ngr);
+  document.getElementById('t-ag').textContent   = f2(t.ag);
+  document.getElementById('t-agr').textContent  = Math.round(t.agr);
+  document.getElementById('t-pg').textContent   = f2(t.pg);
+  document.getElementById('t-pgr').textContent  = Math.round(t.pgr);
+  document.getElementById('t-bg').textContent   = f2(t.bg);
+  document.getElementById('t-bgr').textContent  = Math.round(t.bgr);
+  document.getElementById('t-pa').textContent   = f2(t.pa);
+  const mues=parseFloat(document.getElementById('muestra').value)||0;
+  const almt=parseFloat(document.getElementById('almendraTotal').value)||0;
+  const def=t.ng+t.ag+t.pg+t.bg;
+  document.getElementById('r-sana').textContent = f2(t.sana);
+  document.getElementById('r-sp').textContent   = pc(t.sana,mues)+'%';
+  document.getElementById('r-fr').textContent   = 'FR '+pc(t.sana,almt)+'%';
+  document.getElementById('r-pas').textContent  = f2(t.pa);
+  document.getElementById('r-pp').textContent   = pc(t.pa,mues)+'%';
+  document.getElementById('r-def').textContent  = f2(def);
+  document.getElementById('r-dp').textContent   = pc(def,mues)+'%';
+  // progress
+  const all=document.querySelectorAll('#view-form input,#view-form select');
+  let ok=0; all.forEach(el=>{ if(el.value&&el.value!=='0') ok++; });
+  const p=Math.min(100,Math.round((ok/all.length)*100));
+  document.getElementById('prog').style.width=p+'%';
+  document.getElementById('pct-lbl').textContent=p+'%';
+}
+
+function getMallas(){
+  const rows={};
+  MALLAS.forEach(m=>{
+    rows[m]={};
+    ['sana','ng','ngr','ag','agr','pg','pgr','bg','bgr','pa'].forEach(c=>{
+      const el=document.querySelector(`[data-m="${m}"][data-c="${c}"]`);
+      rows[m][c]=el?parseFloat(el.value)||0:0;
+    });
+  });
+  return rows;
+}
+
+// ── GUARDAR ──
+window.guardar = async function(){
+  const zona=document.getElementById('zona').value;
+  const fecha=document.getElementById('fecha').value;
+  const productor=document.getElementById('productor').value.trim();
+  if(!zona||!fecha||!productor){ toast('⚠️ Completa Zona, Fecha y Productor','err'); return; }
+  const btn=document.getElementById('btnG');
+  const sp=document.getElementById('spin');
+  const tx=document.getElementById('btnTxt');
+  btn.disabled=true; sp.style.display='block'; tx.textContent='Guardando...';
+  try{
+    const mues=parseFloat(document.getElementById('muestra').value)||0;
+    const almt=parseFloat(document.getElementById('almendraTotal').value)||0;
+    const t={};['sana','ng','ag','pg','bg','pa'].forEach(c=>t[c]=sumCol(c));
+    const def=t.ng+t.ag+t.pg+t.bg;
+    const doc = {
+      zona, fecha, productor,
+      remision:   document.getElementById('remision').value,
+      ubicacion:  document.getElementById('ubicacion').value,
+      producto:   document.getElementById('producto').value,
+      pesoLote:   parseFloat(document.getElementById('pesoLote').value)||0,
+      muestra: mues, almendraTotal: almt,
+      humedad:    parseFloat(document.getElementById('humedad').value)||0,
+      aw:         parseFloat(document.getElementById('aw').value)||0,
+      granosPelados: parseFloat(document.getElementById('granosPelados').value)||0,
+      equipoTrilla: document.getElementById('equipoTrilla').value,
+      mallas: getMallas(),
+      totales:{ sana:t.sana, negros:t.ng, avinagrados:t.ag, partidos:t.pg, brocas:t.bg, pasilla:t.pa, defectuosos:def },
+      resultados:{
+        sana_gr:t.sana, sana_pct:parseFloat(pc(t.sana,mues)), sana_fr:parseFloat(pc(t.sana,almt)),
+        pasilla_gr:t.pa, pasilla_pct:parseFloat(pc(t.pa,mues)),
+        defectuosos_gr:def, defectuosos_pct:parseFloat(pc(def,mues))
+      },
+      registradoPor: currentUser.username,
+      creadoEn: serverTimestamp()
+    };
+    await DB.addDoc('registros', doc);
+    // add to local cache
+    allDocs.unshift({ id:'new_'+Date.now(), ...doc, _modulo:'Microlotes', creadoEn:{toDate:()=>new Date()} });
+    filtrar(); updateStats();
+    toast('✅ Registro guardado correctamente','ok');
+    setTimeout(limpiarForm, 1500);
+    updateStats();
+  } catch(e){
+    console.error(e);
+    toast('❌ Error al guardar. Verifica Firebase.','err');
+  } finally {
+    btn.disabled=false; sp.style.display='none'; tx.textContent='💾 Guardar Registro';
+  }
+};
+
+window.limpiarForm = function(){
+  document.querySelectorAll('#view-form input').forEach(el=>{
+    el.value = el.id==='muestra'?'250':'';
+  });
+  if(currentUser?.role!=='catador') document.getElementById('zona').value='';
+  document.getElementById('fecha').valueAsDate=new Date();
+  calcular();
+};
+
+// ── ADMIN DATA ──
+let allDocs=[], filtered=[], sortCol='fecha', sortAsc=false;
+const PAGE=20; let page=1;
+
+async function cargarAdmin(){
+  try{
+    const snap = await DB.getDocs('registros');
+    allDocs = snap.docs.map(d=>{
+      const data = d.data();
+      const tipo = data.tipo || 'microlote';
+      let modulo, pesoLote, productor;
+      if(tipo === 'pretrilla'){
+        modulo = 'Envios de Lotes';
+        pesoLote = data.pesoBruto;
+        productor = data.productor || data.agencia || '—';
+      } else if(tipo === 'catacion'){
+        modulo = 'Cataciones';
+        pesoLote = data.kg;
+        productor = data.productor || data.agencia || '—';
+      } else {
+        modulo = 'Microlotes';
+        pesoLote = data.pesoLote;
+        productor = data.productor || '—';
+      }
+      return { id:d.id, _modulo:modulo, pesoLote, productor, ...data };
+    });
+    console.log('Admin: '+allDocs.length+' registros totales cargados');
+    filtrar(); updateStats();
+  } catch(e){
+    console.error('Error cargando admin:', e.message);
+    document.getElementById('tbl-body').innerHTML=
+      '<tr><td colspan="12" style="text-align:center;padding:28px;font-family:DM Mono,monospace;font-size:0.75rem;color:#999">'+
+      '⚠️ Error: '+e.message+'</td></tr>';
+  }
+}
+
+function updateStats(){
+  const micro  = allDocs.filter(d=>d._modulo==='Microlotes');
+  const envios = allDocs.filter(d=>d._modulo==='Envios de Lotes');
+  const cats   = allDocs.filter(d=>d._modulo==='Cataciones');
+  document.getElementById('st-tot').textContent=allDocs.length;
+  document.getElementById('st-zon').textContent=new Set(allDocs.map(d=>d.zona)).size;
+  const avg=micro.length?(micro.reduce((s,d)=>s+(d.resultados?.sana_pct||0),0)/micro.length).toFixed(1):'—';
+  document.getElementById('st-san').textContent=micro.length?avg+'%':'—';
+  const stSs = document.getElementById('st-san')?.nextElementSibling;
+  if(stSs) stSs.textContent=`${micro.length} micro · ${envios.length} envíos · ${cats.length} catac.`;
+  if(allDocs.length){
+    document.getElementById('st-ult').textContent=allDocs[0].fecha||'—';
+    document.getElementById('st-ultz').textContent=(allDocs[0].zona||'')+' · '+(allDocs[0]._modulo||'');
+  }
+}
+
+window.filtrar = function(){
+  const z=document.getElementById('fz')?.value||'';
+  const desde=document.getElementById('fd')?.value||'';
+  const hasta=document.getElementById('fh')?.value||'';
+  const txt=(document.getElementById('ft')?.value||'').toLowerCase().trim();
+  const mod=document.getElementById('fm')?.value||'';
+  filtered=allDocs.filter(d=>{
+    if(z && d.zona!==z) return false;
+    if(desde && d.fecha<desde) return false;
+    if(hasta && d.fecha>hasta) return false;
+    if(txt && !`${d.productor||''} ${d.remision||''} ${d.ubicacion||''} ${d.agencia||''}`.toLowerCase().includes(txt)) return false;
+    if(mod && d._modulo!==mod) return false;
+    return true;
+  });
+  sortData(); page=1; renderTable();
+};
+
+window.srt = function(col){
+  if(sortCol===col) sortAsc=!sortAsc; else{sortCol=col;sortAsc=false;}
+  sortData(); renderTable();
+};
+
+function sortData(){
+  filtered.sort((a,b)=>{
+    const gv=(o,k)=>k.split('.').reduce((x,c)=>x?.[c],o)??'';
+    const va=gv(a,sortCol), vb=gv(b,sortCol);
+    if(typeof va==='number') return sortAsc?va-vb:vb-va;
+    return sortAsc?String(va).localeCompare(String(vb)):String(vb).localeCompare(String(va));
+  });
+}
+
+function renderTable(){
+  const tbody=document.getElementById('tbl-body');
+  document.getElementById('tbl-cnt').textContent=`${filtered.length} registro${filtered.length!==1?'s':''}`;
+  if(!filtered.length){
+    tbody.innerHTML=`<tr><td colspan="13"><div class="empty-state"><div class="ei">📭</div><p>No hay registros con esos filtros</p></div></td></tr>`;
+    document.getElementById('pgn').innerHTML=''; return;
+  }
+  const start=(page-1)*PAGE;
+  tbody.innerHTML=filtered.slice(start,start+PAGE).map(d=>{
+    const r=d.resultados||{};
+    const isMicro = d._modulo==='Microlotes';
+    const isEnvio = d._modulo==='Envios de Lotes';
+    const isCat   = d._modulo==='Cataciones';
+    const modBadge = isMicro
+      ? `<span style="display:inline-block;padding:2px 8px;border-radius:20px;font-family:'DM Mono',monospace;font-size:0.62rem;background:var(--verde-p);color:var(--verde2);white-space:nowrap">🌱 Microlotes</span>`
+      : isEnvio
+      ? `<span style="display:inline-block;padding:2px 8px;border-radius:20px;font-family:'DM Mono',monospace;font-size:0.62rem;background:#FFF0DC;color:#7A4500;white-space:nowrap">📦 Envíos</span>`
+      : `<span style="display:inline-block;padding:2px 8px;border-radius:20px;font-family:'DM Mono',monospace;font-size:0.62rem;background:#F0E8FA;color:#4A1A7A;white-space:nowrap">☕ Catación</span>`;
+    const peso = d.pesoLote || d.pesoBruto || d.kg || '—';
+    const hum  = d.humedad || '—';
+    return `<tr>
+      <td class="vm">${d.fecha||'—'}</td>
+      <td>${modBadge}</td>
+      <td><span class="ztag">${d.zona||'—'}</span></td>
+      <td>${d.productor||d.agencia||'—'}</td>
+      <td class="vm">${d.remision||'—'}</td>
+      <td class="vm">${peso}</td>
+      <td class="vm">${hum}%</td>
+      <td class="vg">${(r.sana_pct||0).toFixed(2)}%</td>
+      <td class="vg">${isMicro?(r.sana_fr||0).toFixed(2)+'%':'—'}</td>
+      <td class="va">${(r.pasilla_pct||0).toFixed(2)}%</td>
+      <td class="vr">${isMicro?(r.defectuosos_pct||0).toFixed(2)+'%':'—'}</td>
+      <td>${d.contrato ? `<span style="display:inline-block;padding:2px 8px;border-radius:20px;font-size:0.62rem;font-family:'DM Mono',monospace;background:#EDF4FF;color:#1A4A8A;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis" title="${d.contrato}">${d.contrato}</span>` : `<button class="btn-d" style="font-size:0.65rem;padding:4px 8px;background:#f5f0e8;color:#7A5800;border:1px solid #D4B896" onclick="abrirAsignar('${d.id}')">+ Asignar</button>`}</td>
+      <td><button class="btn-d" onclick="verDetalle('${d.id}')">Ver →</button></td>
+    </tr>`;
+  }).join('');
+  renderPgn();
+}
+
+function renderPgn(){
+  const tot=Math.ceil(filtered.length/PAGE);
+  if(tot<=1){document.getElementById('pgn').innerHTML='';return;}
+  let h=`<button class="pgbtn" onclick="goPage(${page-1})" ${page<=1?'disabled':''}>← Ant</button>`;
+  for(let i=1;i<=tot;i++){
+    if(i===1||i===tot||Math.abs(i-page)<=1) h+=`<button class="pgbtn ${i===page?'cur':''}" onclick="goPage(${i})">${i}</button>`;
+    else if(Math.abs(i-page)===2) h+=`<span class="pginfo">…</span>`;
+  }
+  h+=`<button class="pgbtn" onclick="goPage(${page+1})" ${page>=tot?'disabled':''}>Sig →</button>`;
+  h+=`<span class="pginfo">${page}/${tot}</span>`;
+  document.getElementById('pgn').innerHTML=h;
+}
+
+window.goPage=function(p){ page=p; renderTable(); document.getElementById('view-admin').scrollTo({top:0,behavior:'smooth'}); };
+
+// ── MODAL ──
+window.verDetalle=function(id){
+  const d=allDocs.find(r=>r.id===id); if(!d) return;
+  const r=d.resultados||{};
+  const isMicro = d._modulo==='Microlotes';
+  const isEnvio = d._modulo==='Envios de Lotes';
+  const isCat   = d._modulo==='Cataciones';
+  const modEmoji = isMicro ? '🌱' : isEnvio ? '📦' : '☕';
+  document.getElementById('modal-title').textContent=`${modEmoji} ${d._modulo} — ${d.zona||d.agencia||'—'} · ${d.fecha||'—'}`;
+
+  let body='';
+  if(isMicro){
+    const MR=[18,17,16,15,14,13,12,'D'];
+    let mt=`<table class="mtbl"><thead><tr><th>Malla</th><th>Sana</th><th>Neg Gr</th><th>Neg#</th><th>Avin Gr</th><th>Avin#</th><th>Part Gr</th><th>Part#</th><th>Broc Gr</th><th>Broc#</th><th>Pasilla</th></tr></thead><tbody>`;
+    if(d.mallas) MR.forEach(m=>{ const row=d.mallas[m]||{}; mt+=`<tr><td>${m}</td><td>${row.sana||0}</td><td>${row.ng||0}</td><td>${row.ngr||0}</td><td>${row.ag||0}</td><td>${row.agr||0}</td><td>${row.pg||0}</td><td>${row.pgr||0}</td><td>${row.bg||0}</td><td>${row.bgr||0}</td><td>${row.pa||0}</td></tr>`; });
+    mt+=`</tbody></table>`;
+    body=`
+      <div class="mrow">
+        <div class="mi"><div class="mk">Productor</div><div class="mv">${d.productor||'—'}</div></div>
+        <div class="mi"><div class="mk">Remisión</div><div class="mv">${d.remision||'—'}</div></div>
+        <div class="mi"><div class="mk">Ubicación / Finca</div><div class="mv">${d.ubicacion||'—'}</div></div>
+        <div class="mi"><div class="mk">Peso Lote</div><div class="mv">${d.pesoLote||'—'} kg</div></div>
+        <div class="mi"><div class="mk">Humedad</div><div class="mv">${d.humedad||'—'}%</div></div>
+        <div class="mi"><div class="mk">AW</div><div class="mv">${d.aw||'—'}</div></div>
+        <div class="mi"><div class="mk">Muestra</div><div class="mv">${d.muestra||'—'} gr</div></div>
+        <div class="mi"><div class="mk">Almendra Total</div><div class="mv">${d.almendraTotal||'—'} gr</div></div>
+      </div>
+      <div class="msep"></div>
+      <div style="font-family:'DM Mono',monospace;font-size:0.63rem;letter-spacing:0.10em;text-transform:uppercase;color:var(--cafe2);margin-bottom:8px">Mallas y Defectos</div>
+      ${mt}
+      <div class="msep"></div>
+      <div class="mrow">
+        <div class="mi" style="background:var(--verde-p)"><div class="mk">Almendra Sana</div><div class="mv" style="color:var(--verde2);font-weight:700">${(r.sana_gr||0).toFixed(2)} gr · ${(r.sana_pct||0).toFixed(2)}% · FR ${(r.sana_fr||0).toFixed(2)}%</div></div>
+        <div class="mi" style="background:#FFF8E0"><div class="mk">Pasilla</div><div class="mv" style="color:#7A5800;font-weight:700">${(r.pasilla_gr||0).toFixed(2)} gr · ${(r.pasilla_pct||0).toFixed(2)}%</div></div>
+        <div class="mi" style="background:var(--rojo-p)"><div class="mk">Defectuosos</div><div class="mv" style="color:var(--rojo);font-weight:700">${(r.defectuosos_gr||0).toFixed(2)} gr · ${(r.defectuosos_pct||0).toFixed(2)}%</div></div>
+      </div>`;
+  } else if(!isCat) {
+    // Envíos de Lotes detail
+    const MR=[18,17,16,15,14,13,12,'D'];
+    let mt=`<table class="mtbl"><thead><tr><th>Malla</th><th>Sana (gr)</th><th>Pasilla (gr)</th></tr></thead><tbody>`;
+    if(d.mallas) MR.forEach(m=>{ const row=d.mallas[m]||{}; mt+=`<tr><td>${m}</td><td>${row.sana||0}</td><td>${row.pas||0}</td></tr>`; });
+    mt+=`</tbody></table>`;
+    body=`
+      <div class="mrow">
+        <div class="mi"><div class="mk">Agencia</div><div class="mv">${d.agencia||'—'}</div></div>
+        <div class="mi"><div class="mk">Remisión</div><div class="mv">${d.remision||'—'}</div></div>
+        <div class="mi"><div class="mk">Programa</div><div class="mv">${d.programa||'—'}</div></div>
+        <div class="mi"><div class="mk">Productor</div><div class="mv">${d.productor||'—'}</div></div>
+        <div class="mi"><div class="mk">Sacos</div><div class="mv">${d.sacos||0}</div></div>
+        <div class="mi"><div class="mk">Tulas</div><div class="mv">${d.tulas||0}</div></div>
+        <div class="mi"><div class="mk">Big Bags</div><div class="mv">${d.bigBags||0}</div></div>
+        <div class="mi"><div class="mk">Destare</div><div class="mv">${d.destare||0} kg</div></div>
+        <div class="mi"><div class="mk">Peso Bruto</div><div class="mv">${d.pesoBruto||'—'} kg</div></div>
+        <div class="mi"><div class="mk">Peso Neto</div><div class="mv">${d.pesoNeto||'—'} kg</div></div>
+        <div class="mi"><div class="mk">Factor</div><div class="mv">${d.factor||'—'}</div></div>
+        <div class="mi"><div class="mk">Humedad</div><div class="mv">${d.humedad||'—'}%</div></div>
+      </div>
+      <div class="msep"></div>
+      <div style="font-family:'DM Mono',monospace;font-size:0.63rem;letter-spacing:0.10em;text-transform:uppercase;color:var(--cafe2);margin-bottom:8px">Mallas</div>
+      ${mt}
+      <div class="msep"></div>
+      <div class="mrow">
+        <div class="mi" style="background:var(--verde-p)"><div class="mk">Almendra Sana</div><div class="mv" style="color:var(--verde2);font-weight:700">${(r.sana_gr||0).toFixed(2)} gr · ${(r.sana_pct||0).toFixed(2)}%</div></div>
+        <div class="mi" style="background:var(--rojo-p)"><div class="mk">Broca Total</div><div class="mv" style="color:var(--rojo);font-weight:700">${d.brocaTotal||0} gr</div></div>
+        <div class="mi" style="background:var(--rojo-p)"><div class="mk">Broca Recompensada</div><div class="mv" style="color:var(--rojo);font-weight:700">${d.brocaRecompensada||0} gr</div></div>
+      </div>`;
+  } else {
+    // Cataciones Diarias
+    body=`
+      <div class="mrow">
+        <div class="mi"><div class="mk">Productor</div><div class="mv">${d.productor||'—'}</div></div>
+        <div class="mi"><div class="mk">Agencia</div><div class="mv">${d.agencia||'—'}</div></div>
+        <div class="mi"><div class="mk">C.C.</div><div class="mv">${d.cc||'—'}</div></div>
+        <div class="mi"><div class="mk">Zona</div><div class="mv">${d.zona||'—'}</div></div>
+        <div class="mi"><div class="mk">Kg</div><div class="mv">${d.kg||'—'}</div></div>
+        <div class="mi"><div class="mk">Humedad</div><div class="mv">${d.humedad||'—'}%</div></div>
+        <div class="mi"><div class="mk">Factor</div><div class="mv">${d.factor||'—'}</div></div>
+        <div class="mi" style="background:var(--verde-p)"><div class="mk">Puntaje</div><div class="mv" style="font-family:'Fraunces',serif;font-size:1.5rem;font-weight:700;color:var(--verde2)">${d.puntaje||'—'}</div></div>
+      </div>
+      <div class="msep"></div>
+      <div class="mrow">
+        <div class="mi" style="background:var(--verde-p)"><div class="mk">Asignación</div><div class="mv" style="color:var(--verde2);font-weight:700">${d.asignacion||'—'}</div></div>
+        <div class="mi"><div class="mk">Descriptor</div><div class="mv">${d.descriptor||'—'}</div></div>
+        <div class="mi" style="grid-column:span 2"><div class="mk">Observaciones</div><div class="mv">${d.observaciones||'—'}</div></div>
+      </div>`;
+  }
+
+  document.getElementById('modal-body').innerHTML=body;
+  document.getElementById('modal-overlay').classList.add('open');
+};
+window.closeModal=function(){ document.getElementById('modal-overlay').classList.remove('open'); };
+document.getElementById('modal-overlay').addEventListener('click',e=>{ if(e.target===document.getElementById('modal-overlay')) closeModal(); });
+
+// ── EXPORT CSV ──
+window.exportCSV=function(){
+  if(!filtered.length){ toast('No hay registros','err'); return; }
+  const h=['Fecha','Zona','Productor','Remisión','Ubicación','Peso Lote','Humedad%','AW','Muestra','Alm.Total','Sana gr','Sana%','FR%','Pasilla gr','Pasilla%','Defect gr','Defect%'];
+  const rows=filtered.map(d=>{ const r=d.resultados||{};
+    return [d.fecha,d.zona,d.productor,d.remision,d.ubicacion,d.pesoLote,d.humedad,d.aw,d.muestra,d.almendraTotal,
+      (r.sana_gr||0).toFixed(2),(r.sana_pct||0).toFixed(2),(r.sana_fr||0).toFixed(2),
+      (r.pasilla_gr||0).toFixed(2),(r.pasilla_pct||0).toFixed(2),
+      (r.defectuosos_gr||0).toFixed(2),(r.defectuosos_pct||0).toFixed(2)].join(',');
+  });
+  const csv='\uFEFF'+[h.join(','),...rows].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download=`Registros_CPC_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  toast('✅ CSV descargado','ok');
+};
+
+// ── TOAST ──
+function toast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+window.toast=toast;
+
+// ══════════════════════════════════════
+// PRETRILLA LOGIC
+// ══════════════════════════════════════
+const PT_MALLAS = [18,17,16,15,14,13,12,'D'];
+
+function buildPTTable(){
+  const tb = document.getElementById('pt-tbody');
+  if(!tb) return;
+  tb.innerHTML='';
+  PT_MALLAS.forEach(m=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td class="mc">${m}</td>
+      <td><input type="number" class="is" data-pm="${m}" data-pc="sana" min="0" step="0.1" placeholder="0" oninput="calcPT()"></td>
+      <td><input type="number" class="ip" data-pm="${m}" data-pc="pas"  min="0" step="0.1" placeholder="0" oninput="calcPT()"></td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function sumPTCol(c){ let s=0; document.querySelectorAll(`[data-pc="${c}"]`).forEach(i=>s+=parseFloat(i.value)||0); return s; }
+
+window.calcPT = function(){
+  const tSana = sumPTCol('sana');
+  const tPas  = sumPTCol('pas');
+  if(document.getElementById('pt-t-sana')) document.getElementById('pt-t-sana').textContent = tSana.toFixed(2);
+  if(document.getElementById('pt-t-pas'))  document.getElementById('pt-t-pas').textContent  = tPas.toFixed(2);
+
+  // Peso neto = bruto - destare
+  const bruto   = parseFloat(document.getElementById('pt-pesobruto')?.value)||0;
+  const destare = parseFloat(document.getElementById('pt-destare')?.value)||0;
+  const neto    = Math.max(0, bruto - destare);
+  if(document.getElementById('pt-pesoneto')) document.getElementById('pt-pesoneto').value = neto > 0 ? neto.toFixed(2) : '';
+
+  const almsana  = parseFloat(document.getElementById('pt-almsana')?.value)||0;
+  const brocaTot = parseFloat(document.getElementById('pt-brocatotal')?.value)||0;
+  const brocaRec = parseFloat(document.getElementById('pt-brocarec')?.value)||0;
+  const pasilla  = parseFloat(document.getElementById('pt-pasilla')?.value)||0;
+  const total    = almsana + pasilla + brocaTot;
+
+  const pc2 = (a,b) => b>0 ? ((a/b)*100).toFixed(2):'0.00';
+
+  if(document.getElementById('pt-r-sana'))  document.getElementById('pt-r-sana').textContent  = almsana.toFixed(2);
+  if(document.getElementById('pt-r-sp'))    document.getElementById('pt-r-sp').textContent    = pc2(almsana, total)+'%';
+  if(document.getElementById('pt-r-broca')) document.getElementById('pt-r-broca').textContent = brocaTot.toFixed(2);
+  if(document.getElementById('pt-r-brop'))  document.getElementById('pt-r-brop').textContent  = pc2(brocaTot, total)+'%';
+  if(document.getElementById('pt-r-brec'))  document.getElementById('pt-r-brec').textContent  = brocaRec.toFixed(2);
+  if(document.getElementById('pt-r-brecp')) document.getElementById('pt-r-brecp').textContent = pc2(brocaRec, total)+'%';
+
+  // progress
+  const all2 = document.querySelectorAll('#view-pretrilla input,#view-pretrilla select');
+  let ok2=0; all2.forEach(el=>{ if(el.value&&el.value!=='0') ok2++; });
+  const p2=Math.min(100,Math.round((ok2/all2.length)*100));
+  if(document.getElementById('prog2'))    document.getElementById('prog2').style.width=p2+'%';
+  if(document.getElementById('pct2-lbl')) document.getElementById('pct2-lbl').textContent=p2+'%';
+};
+
+function getPTMallas(){
+  const rows={};
+  PT_MALLAS.forEach(m=>{
+    rows[m]={
+      sana: parseFloat(document.querySelector(`[data-pm="${m}"][data-pc="sana"]`)?.value)||0,
+      pas:  parseFloat(document.querySelector(`[data-pm="${m}"][data-pc="pas"]`)?.value)||0,
+    };
+  });
+  return rows;
+}
+
+window.guardarPT = async function(){
+  const zona     = document.getElementById('pt-zona').value;
+  const fecha    = document.getElementById('pt-fecha').value;
+  const productor= document.getElementById('pt-productor').value.trim();
+  if(!zona||!fecha||!productor){ toast('⚠️ Completa Zona, Fecha y Productor','err'); return; }
+
+  const btn=document.getElementById('btnPT');
+  const sp=document.getElementById('spinPT');
+  const tx=document.getElementById('btnPTtxt');
+  btn.disabled=true; sp.style.display='block'; tx.textContent='Guardando...';
+
+  try{
+    const almsana  = parseFloat(document.getElementById('pt-almsana').value)||0;
+    const pasilla  = parseFloat(document.getElementById('pt-pasilla').value)||0;
+    const brocaTot = parseFloat(document.getElementById('pt-brocatotal').value)||0;
+    const brocaRec = parseFloat(document.getElementById('pt-brocarec').value)||0;
+    const total    = almsana + pasilla + brocaTot;
+    const pc2      = (a,b) => b>0 ? parseFloat(((a/b)*100).toFixed(2)):0;
+    const bruto    = parseFloat(document.getElementById('pt-pesobruto').value)||0;
+    const destare  = parseFloat(document.getElementById('pt-destare').value)||0;
+
+    await DB.addDoc('registros', {
+      tipo: 'pretrilla',
+      zona, fecha, productor,
+      agencia:   document.getElementById('pt-agencia').value,
+      remision:  document.getElementById('pt-remision').value,
+      programa:  document.getElementById('pt-programa').value,
+      sacos:     parseFloat(document.getElementById('pt-sacos').value)||0,
+      tulas:     parseFloat(document.getElementById('pt-tulas').value)||0,
+      bigbags:   parseFloat(document.getElementById('pt-bigbags').value)||0,
+      destare,
+      pesoBruto: bruto,
+      pesoNeto:  Math.max(0, bruto - destare),
+      factor:    parseFloat(document.getElementById('pt-factor').value)||0,
+      humedad:   parseFloat(document.getElementById('pt-humedad').value)||0,
+      almSana:   almsana,
+      pasilla,
+      g1:        parseFloat(document.getElementById('pt-g1').value)||0,
+      g2:        parseFloat(document.getElementById('pt-g2').value)||0,
+      brocaTotal: brocaTot,
+      brocaRecompensada: brocaRec,
+      mallas:    getPTMallas(),
+      resultados:{
+        sana_gr: almsana, sana_pct: pc2(almsana,total),
+        broca_total_gr: brocaTot, broca_total_pct: pc2(brocaTot,total),
+        broca_rec_gr: brocaRec, broca_rec_pct: pc2(brocaRec,total),
+        pasilla_gr: pasilla, pasilla_pct: pc2(pasilla,total),
+      },
+      registradoPor: currentUser.username,
+      creadoEn: serverTimestamp()
+    });
+    // Add to local cache with correct module tag
+    const ptDoc = {
+      id:'new_'+Date.now(), _modulo:'Envios de Lotes', tipo:'pretrilla',
+      zona, fecha, productor,
+      agencia: document.getElementById('pt-agencia').value,
+      remision: document.getElementById('pt-remision').value,
+      pesoLote: parseFloat(document.getElementById('pt-pesobruto').value)||0,
+      humedad: parseFloat(document.getElementById('pt-humedad').value)||0,
+      resultados: { sana_gr: almsana, sana_pct: pc2(almsana,total), pasilla_pct: pc2(pasilla,total), defectuosos_pct:0 }
+    };
+    allDocs.unshift(ptDoc);
+    filtrar(); updateStats();
+    toast('✅ Registro Envíos de Lotes guardado','ok');
+    setTimeout(limpiarPT, 1500);
+  } catch(e){
+    console.error(e);
+    toast('❌ Error al guardar. Verifica Firebase.','err');
+  } finally {
+    btn.disabled=false; sp.style.display='none'; tx.textContent='💾 Guardar Registro';
+  }
+};
+
+window.limpiarPT = function(){
+  document.querySelectorAll('#view-pretrilla input').forEach(el=>{ el.value=''; });
+  if(currentUser?.role!=='catador') document.getElementById('pt-zona').value='';
+  document.getElementById('pt-fecha').valueAsDate=new Date();
+  calcPT();
+};
+// ── END PRETRILLA ──
+
+
+// ── CATACIONES DIARIAS ──
+window.updateAsignacion = function(){
+  const val = document.getElementById('cat-asignacion').value;
+  const badge = document.getElementById('asig-badge');
+  const inner = document.getElementById('asig-badge-inner');
+  const icon  = document.getElementById('asig-icon');
+  const texto = document.getElementById('asig-texto');
+  if(!val){ badge.style.display='none'; return; }
+  badge.style.display='block';
+  const cfg = {
+    'Mujeres': { icon:'👩', label:'Mujeres', bg:'#FFF0F8', border:'#E879A0', color:'#8B1A4A' },
+    'Premium': { icon:'⭐', label:'Premium', bg:'#FFFBF0', border:'var(--gold)', color:'#7A5800' },
+    'Especial':{ icon:'🏆', label:'Especial', bg:'var(--verde-p)', border:'var(--verde2)', color:'var(--verde)' },
+  };
+  const c = cfg[val];
+  inner.style.background = c.bg;
+  inner.style.borderColor = c.border;
+  inner.style.color = c.color;
+  icon.textContent = c.icon;
+  texto.textContent = c.label;
+};
+
+window.guardarCat = async function(){
+  const zona     = document.getElementById('cat-zona').value;
+  const fecha    = document.getElementById('cat-fecha').value;
+  const productor= document.getElementById('cat-productor').value.trim();
+  const asig     = document.getElementById('cat-asignacion').value;
+  if(!zona||!fecha||!productor){ toast('⚠️ Completa Zona, Fecha y Productor','err'); return; }
+  if(!asig){ toast('⚠️ Selecciona una Asignación','err'); return; }
+  const btn=document.getElementById('btnCAT');
+  const sp=document.getElementById('spinCAT');
+  const tx=document.getElementById('btnCATtxt');
+  btn.disabled=true; sp.style.display='block'; tx.textContent='Guardando...';
+  try{
+    await DB.addDoc('registros', {
+      tipo: 'catacion',
+      zona, fecha, productor,
+      agencia:    document.getElementById('cat-agencia').value,
+      cc:         document.getElementById('cat-cc').value,
+      kg:         parseFloat(document.getElementById('cat-kg').value)||0,
+      humedad:    parseFloat(document.getElementById('cat-humedad').value)||0,
+      factor:     parseFloat(document.getElementById('cat-factor').value)||0,
+      descriptor: document.getElementById('cat-descriptor').value,
+      puntaje:    parseFloat(document.getElementById('cat-puntaje').value)||0,
+      asignacion: asig,
+      observaciones: document.getElementById('cat-obs').value,
+      registradoPor: currentUser.username,
+      creadoEn: serverTimestamp()
+    });
+    // Add to local cache
+    const catDoc = {
+      id:'new_'+Date.now(), _modulo:'Cataciones', tipo:'catacion',
+      zona, fecha, productor,
+      agencia: document.getElementById('cat-agencia').value,
+      remision:'--',
+      pesoLote: parseFloat(document.getElementById('cat-kg').value)||0,
+      humedad: parseFloat(document.getElementById('cat-humedad').value)||0,
+      puntaje: parseFloat(document.getElementById('cat-puntaje').value)||0,
+      asignacion: document.getElementById('cat-asignacion').value,
+      resultados:{ sana_pct:0, sana_fr:0, pasilla_pct:0, defectuosos_pct:0 }
+    };
+    allDocs.unshift(catDoc);
+    filtrar(); updateStats();
+    toast('✅ Catación guardada correctamente','ok');
+    setTimeout(limpiarCat, 1500);
+  } catch(e){
+    console.error(e);
+    toast('❌ Error al guardar. Verifica Firebase.','err');
+  } finally {
+    btn.disabled=false; sp.style.display='none'; tx.textContent='💾 Guardar Catación';
+  }
+};
+
+window.limpiarCat = function(){
+  ['cat-fecha','cat-agencia','cat-productor','cat-cc','cat-kg',
+   'cat-humedad','cat-factor','cat-descriptor','cat-puntaje','cat-obs'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  document.getElementById('cat-asignacion').value='';
+  document.getElementById('cat-zona').value = currentUser?.role==='catador' ? currentUser.zona : '';
+  document.getElementById('asig-badge').style.display='none';
+  document.getElementById('cat-fecha').valueAsDate=new Date();
+};
+
+// Init cat fecha
+document.getElementById('cat-fecha').valueAsDate = new Date();
+document.querySelectorAll('#view-cataciones input,#view-cataciones select,#view-cataciones textarea')
+  .forEach(el=>el.addEventListener('input',()=>{
+    const all=document.querySelectorAll('#view-cataciones input,#view-cataciones select');
+    let ok=0; all.forEach(e=>{ if(e.value&&e.value!=='0') ok++; });
+    const p=Math.min(100,Math.round((ok/all.length)*100));
+    document.getElementById('prog3').style.width=p+'%';
+    document.getElementById('pct3-lbl').textContent=p+'%';
+  }));
+
+// ══════════════════════════════════════
+// CONTRATOS LOGIC
+// ══════════════════════════════════════
+let allContratos = [];
+let asignarDocId = null;
+
+async function cargarContratos(){
+  try{
+    const snap = await DB.getDocs('contratos');
+    allContratos = snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderContratos();
+  } catch(e){ console.error('Error cargando contratos:', e.message); }
+}
+
+window.guardarContrato = async function(){
+  const nombre = document.getElementById('ct-nombre').value.trim();
+  const kg     = parseFloat(document.getElementById('ct-kg').value)||0;
+  const fecha  = document.getElementById('ct-fecha').value;
+  const desc   = document.getElementById('ct-desc').value.trim();
+  if(!nombre){ toast('⚠️ Escribe el nombre del contrato','err'); return; }
+  if(!kg)    { toast('⚠️ Ingresa los kg del contrato','err'); return; }
+  const sp = document.getElementById('spinCT');
+  sp.style.display='inline';
+  try{
+    const ref = await DB.addDoc('contratos', {
+      nombre, kg, fecha, descripcion: desc, kgAsignados: 0,
+      creadoEn: serverTimestamp()
+    });
+    allContratos.unshift({ id:ref.id, nombre, kg, fecha, descripcion:desc, kgAsignados:0 });
+    document.getElementById('ct-nombre').value='';
+    document.getElementById('ct-kg').value='';
+    document.getElementById('ct-desc').value='';
+    renderContratos();
+    toast('✅ Contrato creado','ok');
+  } catch(e){ console.error(e); toast('❌ Error al crear contrato','err'); }
+  finally { sp.style.display='none'; }
+};
+
+function renderContratos(){
+  const tbody = document.getElementById('ct-body');
+  if(!tbody) return;
+  document.getElementById('ct-cnt').textContent = allContratos.length + ' contrato' + (allContratos.length!==1?'s':'');
+  if(!allContratos.length){
+    tbody.innerHTML='<tr><td colspan="8"><div class="empty-state"><div class="ei">📄</div><p>No hay contratos creados aún</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = allContratos.map(c=>{
+    const asignados = allDocs.filter(d=>d.contrato===c.nombre)
+      .reduce((s,d)=>s+(parseFloat(d.pesoLote)||parseFloat(d.pesoBruto)||parseFloat(d.kg)||0),0);
+    const pendientes = Math.max(0, c.kg - asignados);
+    const pct = c.kg > 0 ? Math.min(100,(asignados/c.kg)*100).toFixed(1) : 0;
+    const color = pct>=100?'var(--verde2)':pct>=50?'#B87A00':'var(--rojo)';
+    const nRegs = allDocs.filter(d=>d.contrato===c.nombre).length;
+    return `<tr>
+      <td class="vm">${c.fecha||'—'}</td>
+      <td style="font-weight:600">${c.nombre}</td>
+      <td class="vm">${Number(c.kg).toLocaleString()} kg</td>
+      <td class="vg">${asignados.toLocaleString(undefined,{maximumFractionDigits:1})} kg</td>
+      <td class="va">${pendientes.toLocaleString(undefined,{maximumFractionDigits:1})} kg</td>
+      <td>
+        <div style="background:#EEE;border-radius:20px;height:8px;width:90px;overflow:hidden;display:inline-block;vertical-align:middle">
+          <div style="background:${color};height:100%;width:${pct}%;border-radius:20px"></div>
+        </div>
+        <span style="font-family:'DM Mono',monospace;font-size:0.7rem;color:${color};margin-left:6px">${pct}%</span>
+      </td>
+      <td class="vm">${nRegs} reg.</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn-d" style="font-size:0.68rem;background:#F0FAF0;color:#1A6A2A;border:1px solid #90C890;white-space:nowrap" onclick="verRegistrosContrato('${c.nombre}')">📋 Ver Registros</button>
+        <button class="btn-d" style="font-size:0.68rem;background:#EDF4FF;color:#1A4A8A;border:1px solid #B0C8F0;white-space:nowrap" onclick="abrirCalidad('${c.id}','${c.nombre.replace(/'/g,"\\'")}')">🔬 Verificar Calidad</button>
+        <button class="btn-d" style="font-size:0.68rem;background:#FFF0DC;color:#7A4500;border:1px solid #D4B896" onclick="eliminarContrato('${c.id}','${c.nombre.replace(/'/g,"\\'")}')">🗑 Eliminar</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+window.eliminarContrato = async function(id, nombre){
+  if(!confirm('¿Eliminar el contrato "'+nombre+'"?')) return;
+  try{
+    await DB.deleteDoc('contratos', id);
+    allContratos = allContratos.filter(c=>c.id!==id);
+    renderContratos();
+    toast('✅ Contrato eliminado','ok');
+  } catch(e){ console.error(e); toast('❌ Error al eliminar','err'); }
+};
+
+window.abrirAsignar = function(docId){
+  asignarDocId = docId;
+  const sel = document.getElementById('asignar-select');
+  sel.innerHTML = '<option value="">— Seleccionar contrato —</option>';
+  allContratos.forEach(c=>{
+    const asig = allDocs.filter(d=>d.contrato===c.nombre)
+      .reduce((s,d)=>s+(parseFloat(d.pesoLote)||parseFloat(d.pesoBruto)||parseFloat(d.kg)||0),0);
+    const disp = Math.max(0, c.kg - asig);
+    const opt = document.createElement('option');
+    opt.value = c.nombre;
+    opt.textContent = c.nombre + '  ·  ' + disp.toLocaleString(undefined,{maximumFractionDigits:1}) + ' kg disponibles';
+    sel.appendChild(opt);
+  });
+  sel.onchange = function(){
+    const info = document.getElementById('asignar-info');
+    if(!sel.value){ info.style.display='none'; return; }
+    const c = allContratos.find(x=>x.nombre===sel.value);
+    if(!c) return;
+    const asig = allDocs.filter(d=>d.contrato===c.nombre)
+      .reduce((s,d)=>s+(parseFloat(d.pesoLote)||parseFloat(d.pesoBruto)||parseFloat(d.kg)||0),0);
+    info.style.display='block';
+    info.innerHTML='📄 <strong>'+c.nombre+'</strong><br>Total: '+Number(c.kg).toLocaleString()+' kg &nbsp;·&nbsp; Asignados: '+asig.toFixed(1)+' kg &nbsp;·&nbsp; Disponibles: '+Math.max(0,c.kg-asig).toFixed(1)+' kg';
+  };
+  const d = allDocs.find(r=>r.id===docId);
+  document.getElementById('asignar-title').textContent = 'Asignar: '+(d?.productor||d?.agencia||'Registro');
+  document.getElementById('asignar-overlay').style.display='flex';
+};
+
+window.closeAsignar = function(){
+  document.getElementById('asignar-overlay').style.display='none';
+  asignarDocId = null;
+};
+
+document.getElementById('asignar-overlay').addEventListener('click', e=>{
+  if(e.target.id==='asignar-overlay') closeAsignar();
+});
+
+window.confirmarAsignar = async function(){
+  const contrato = document.getElementById('asignar-select').value;
+  if(!contrato){ toast('⚠️ Selecciona un contrato','err'); return; }
+  if(!asignarDocId) return;
+  try{
+    await DB.updateDoc('registros', asignarDocId, { contrato });
+    const idx = allDocs.findIndex(d=>d.id===asignarDocId);
+    if(idx>=0) allDocs[idx].contrato = contrato;
+    filtrar(); renderContratos(); closeAsignar();
+    toast('✅ Asignado a: '+contrato,'ok');
+  } catch(e){ console.error(e); toast('❌ Error al asignar: '+e.message,'err'); }
+};
+
+// Override switchView to load contratos
+const _origSwitch = window.switchView;
+window.switchView = function(v){
+  _origSwitch(v);
+  if(v==='contratos'){ cargarContratos(); }
+};
+
+// Set fecha default for contratos
+document.getElementById('ct-fecha').valueAsDate = new Date();
+
+// ══════════════════════════════════════
+// VERIFICACION DE CALIDAD
+// ══════════════════════════════════════
+// Factores de conversion defectos
+const CAT1_FACTOR = [1,1,1,1,1,5];   // granos por defecto
+const CAT2_FACTOR = [3,3,5,5,5,5,5,5,5,10];
+
+let calidadContratoId   = null;
+let calidadContratoNombre = null;
+
+window.abrirCalidad = function(contratoId, contratoNombre){
+  calidadContratoId     = contratoId;
+  calidadContratoNombre = contratoNombre;
+  document.getElementById('calidad-contrato-lbl').textContent = '📄 ' + contratoNombre;
+  document.getElementById('cal-fecha').valueAsDate = new Date();
+  // Reset all inputs
+  document.querySelectorAll('#calidad-overlay input').forEach(el=>{
+    if(el.type==='radio') el.checked=false;
+    else el.value='';
+  });
+  document.getElementById('cal-c1-total').textContent='0';
+  document.getElementById('cal-c2-total').textContent='0';
+  document.getElementById('cal-defectos-total').textContent='0';
+  document.getElementById('calidad-overlay').style.display='flex';
+};
+
+window.closeCalidad = function(){
+  document.getElementById('calidad-overlay').style.display='none';
+  calidadContratoId = null;
+};
+document.getElementById('calidad-overlay').addEventListener('click', e=>{
+  if(e.target.id==='calidad-overlay') closeCalidad();
+});
+
+window.calcDefectos = function(){
+  let t1=0;
+  CAT1_FACTOR.forEach((f,i)=>{
+    const g = parseFloat(document.getElementById('cal-c1-g-'+i)?.value)||0;
+    const d = Math.ceil(g/f);
+    const el = document.getElementById('cal-c1-d-'+i);
+    if(el) el.value = g>0 ? d : '';
+    t1 += d;
+  });
+  let t2=0;
+  CAT2_FACTOR.forEach((f,i)=>{
+    const g = parseFloat(document.getElementById('cal-c2-g-'+i)?.value)||0;
+    const d = Math.ceil(g/f);
+    const el = document.getElementById('cal-c2-d-'+i);
+    if(el) el.value = g>0 ? d : '';
+    t2 += d;
+  });
+  document.getElementById('cal-c1-total').textContent = t1;
+  document.getElementById('cal-c2-total').textContent = t2;
+  document.getElementById('cal-defectos-total').textContent = t1+t2;
+};
+
+window.calcCribas = function(){
+  let total=0;
+  for(let i=0;i<8;i++) total += parseFloat(document.getElementById('cal-criba-g-'+i)?.value)||0;
+  for(let i=0;i<8;i++){
+    const g = parseFloat(document.getElementById('cal-criba-g-'+i)?.value)||0;
+    const el = document.getElementById('cal-criba-p-'+i);
+    if(el) el.value = total>0 ? ((g/total)*100).toFixed(2) : '';
+  }
+};
+
+window.guardarCalidad = async function(){
+  if(!calidadContratoId){ toast('⚠️ Sin contrato asociado','err'); return; }
+  const analista = document.getElementById('cal-analista').value.trim();
+  if(!analista){ toast('⚠️ Ingresa el nombre del analista','err'); return; }
+  const sp = document.getElementById('spinCAL');
+  sp.style.display='inline';
+  try{
+    // Collect cat1
+    const cat1 = CAT1_FACTOR.map((f,i)=>({
+      granos: parseFloat(document.getElementById('cal-c1-g-'+i)?.value)||0,
+      defectos: parseFloat(document.getElementById('cal-c1-d-'+i)?.value)||0
+    }));
+    const cat2 = CAT2_FACTOR.map((f,i)=>({
+      granos: parseFloat(document.getElementById('cal-c2-g-'+i)?.value)||0,
+      defectos: parseFloat(document.getElementById('cal-c2-d-'+i)?.value)||0
+    }));
+    const cribas = Array.from({length:8},(_,i)=>({
+      grs: parseFloat(document.getElementById('cal-criba-g-'+i)?.value)||0,
+      pct: parseFloat(document.getElementById('cal-criba-p-'+i)?.value)||0
+    }));
+    const sca = document.querySelector('input[name="cal-sca"]:checked')?.value||'';
+    const cqi = document.querySelector('input[name="cal-cqi"]:checked')?.value||'';
+    await DB.addDoc('calidad', {
+      contratoId:   calidadContratoId,
+      contrato:     calidadContratoNombre,
+      analista,
+      fecha:        document.getElementById('cal-fecha').value,
+      origen:       document.getElementById('cal-origen').value,
+      lote:         document.getElementById('cal-lote').value,
+      refId:        document.getElementById('cal-refid').value,
+      sacos:        parseFloat(document.getElementById('cal-sacos').value)||0,
+      humedad:      parseFloat(document.getElementById('cal-humedad').value)||0,
+      tempHumedad:  parseFloat(document.getElementById('cal-temp-hum').value)||0,
+      aw:           parseFloat(document.getElementById('cal-aw').value)||0,
+      tempAw:       parseFloat(document.getElementById('cal-temp-aw').value)||0,
+      densidadVerde:parseFloat(document.getElementById('cal-densidad').value)||0,
+      cat1, cat2,
+      totalCat1:    parseInt(document.getElementById('cal-c1-total').textContent)||0,
+      totalCat2:    parseInt(document.getElementById('cal-c2-total').textContent)||0,
+      defectosTotal:parseInt(document.getElementById('cal-defectos-total').textContent)||0,
+      cribas,
+      tostadoDensidad: parseFloat(document.getElementById('cal-tos-densidad').value)||0,
+      tostadoEscala:   document.getElementById('cal-tos-escala').value,
+      tostadoEquipo:   document.getElementById('cal-tos-equipo').value,
+      quakers:         parseFloat(document.getElementById('cal-quakers').value)||0,
+      defectosTostados:parseFloat(document.getElementById('cal-tos-defectos').value)||0,
+      clasificacionSCA: sca,
+      clasificacionCQI: cqi,
+      registradoPor: currentUser.username,
+      creadoEn: serverTimestamp()
+    });
+    closeCalidad();
+    toast('✅ Verificación de Calidad guardada','ok');
+  } catch(e){
+    console.error(e);
+    toast('❌ Error al guardar: '+e.message,'err');
+  } finally { sp.style.display='none'; }
+};
+// ── Ver registros de un contrato ──
+window.verRegistrosContrato = function(nombreContrato){
+  const regs = allDocs.filter(d => d.contrato === nombreContrato);
+  const contrato = allContratos.find(c => c.nombre === nombreContrato);
+
+  document.getElementById('regcontrato-lbl').textContent = '📄 ' + nombreContrato;
+
+  // Resumen stats
+  const totalKg = regs.reduce((s,d)=>s+(parseFloat(d.pesoLote)||parseFloat(d.pesoBruto)||parseFloat(d.kg)||0),0);
+  const contKg  = contrato ? contrato.kg : 0;
+  const pct     = contKg > 0 ? Math.min(100,(totalKg/contKg)*100).toFixed(1) : 0;
+  const avgSana = regs.length ? (regs.reduce((s,d)=>s+(d.resultados?.sana_pct||0),0)/regs.length).toFixed(1) : '—';
+
+  document.getElementById('regcontrato-resumen').innerHTML = `
+    <div style="padding:14px 18px;border-right:1px solid var(--cafe3);text-align:center">
+      <div style="font-family:'DM Mono',monospace;font-size:0.65rem;text-transform:uppercase;color:var(--cafe2)">Registros</div>
+      <div style="font-family:'Fraunces',serif;font-size:1.6rem;font-weight:700;color:var(--cafe)">${regs.length}</div>
+    </div>
+    <div style="padding:14px 18px;border-right:1px solid var(--cafe3);text-align:center">
+      <div style="font-family:'DM Mono',monospace;font-size:0.65rem;text-transform:uppercase;color:var(--cafe2)">Kg Asignados</div>
+      <div style="font-family:'Fraunces',serif;font-size:1.6rem;font-weight:700;color:var(--verde2)">${totalKg.toLocaleString(undefined,{maximumFractionDigits:1})}</div>
+    </div>
+    <div style="padding:14px 18px;border-right:1px solid var(--cafe3);text-align:center">
+      <div style="font-family:'DM Mono',monospace;font-size:0.65rem;text-transform:uppercase;color:var(--cafe2)">Avance del Contrato</div>
+      <div style="font-family:'Fraunces',serif;font-size:1.6rem;font-weight:700;color:${pct>=100?'var(--verde2)':pct>=50?'#B87A00':'var(--rojo)'}">${pct}%</div>
+    </div>
+    <div style="padding:14px 18px;text-align:center">
+      <div style="font-family:'DM Mono',monospace;font-size:0.65rem;text-transform:uppercase;color:var(--cafe2)">Prom. Alm. Sana</div>
+      <div style="font-family:'Fraunces',serif;font-size:1.6rem;font-weight:700;color:var(--cafe)">${avgSana}${regs.length?'%':''}</div>
+    </div>`;
+
+  // Tabla
+  const tbody = document.getElementById('regcontrato-body');
+  if(!regs.length){
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:#999;font-family:\'DM Mono\',monospace;font-size:0.8rem">No hay registros asignados a este contrato</td></tr>';
+  } else {
+    const modColor = {
+      'Microlotes':     'background:var(--verde-p);color:var(--verde2)',
+      'Envios de Lotes':'background:#FFF0DC;color:#7A4500',
+      'Cataciones':     'background:#F0E8FA;color:#4A1A7A'
+    };
+    const modIcon = {'Microlotes':'🌱','Envios de Lotes':'📦','Cataciones':'☕'};
+    tbody.innerHTML = regs.map(d=>{
+      const r = d.resultados||{};
+      const peso = d.pesoLote||d.pesoBruto||d.kg||'—';
+      const mod = d._modulo||'—';
+      return `<tr>
+        <td class="vm">${d.fecha||'—'}</td>
+        <td><span style="display:inline-block;padding:2px 8px;border-radius:20px;font-family:'DM Mono',monospace;font-size:0.62rem;${modColor[mod]||''};white-space:nowrap">${modIcon[mod]||''} ${mod}</span></td>
+        <td><span class="ztag">${d.zona||'—'}</span></td>
+        <td>${d.productor||d.agencia||'—'}</td>
+        <td class="vm">${d.remision||'—'}</td>
+        <td class="vm" style="font-weight:600">${peso}</td>
+        <td class="vm">${d.humedad||'—'}%</td>
+        <td class="vg">${(r.sana_pct||0).toFixed(2)}%</td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.getElementById('regcontrato-overlay').style.display = 'flex';
+};
+
+window.closeRegContrato = function(){
+  document.getElementById('regcontrato-overlay').style.display = 'none';
+};
+document.getElementById('regcontrato-overlay').addEventListener('click', e=>{
+  if(e.target.id==='regcontrato-overlay') closeRegContrato();
+});
+
+}); // end DOMContentLoaded
+</script>
+
+  <!-- MODAL ASIGNAR CONTRATO -->
+  <div id="asignar-overlay" style="position:fixed;inset:0;z-index:900;background:rgba(28,16,8,0.65);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px">
+    <div style="background:white;border-radius:16px;width:100%;max-width:480px;box-shadow:0 24px 64px rgba(0,0,0,0.28);overflow:hidden">
+      <div style="background:var(--cafe);padding:16px 20px;display:flex;align-items:center;justify-content:space-between">
+        <h3 id="asignar-title" style="font-family:'Fraunces',serif;font-size:1.05rem;color:var(--cream);margin:0">Asignar a Contrato</h3>
+        <button onclick="closeAsignar()" style="background:rgba(255,255,255,0.15);border:none;border-radius:6px;padding:6px 12px;color:var(--cream);cursor:pointer;font-size:1rem">✕</button>
+      </div>
+      <div style="padding:20px">
+        <p style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--cafe2);margin:0 0 12px">Selecciona el contrato al que deseas asignar este registro:</p>
+        <select id="asignar-select" style="width:100%;padding:10px;border:1.5px solid var(--cafe3);border-radius:8px;font-size:0.9rem;margin-bottom:12px;background:#fff;box-sizing:border-box">
+          <option value="">— Seleccionar contrato —</option>
+        </select>
+        <div id="asignar-info" style="display:none;padding:10px;background:var(--verde-p);border-radius:8px;margin-bottom:16px;font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--verde);line-height:1.6"></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <button class="btn-f" style="background:#f5f0e8;color:var(--cafe)" onclick="closeAsignar()">Cancelar</button>
+          <button class="btn-f apply" onclick="confirmarAsignar()">✅ Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL VERIFICACION DE CALIDAD -->
+  <div id="calidad-overlay" style="position:fixed;inset:0;z-index:950;background:rgba(28,16,8,0.72);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto">
+    <div style="background:white;border-radius:16px;width:100%;max-width:760px;box-shadow:0 24px 64px rgba(0,0,0,0.32);overflow:hidden;margin:auto">
+
+      <!-- Header -->
+      <div style="background:var(--cafe);padding:16px 22px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2">
+        <div>
+          <div style="font-family:'Fraunces',serif;font-size:1.1rem;color:var(--cream)">🔬 Verificación de Calidad</div>
+          <div id="calidad-contrato-lbl" style="font-family:'DM Mono',monospace;font-size:0.72rem;color:rgba(255,255,255,0.65);margin-top:2px"></div>
+        </div>
+        <button onclick="closeCalidad()" style="background:rgba(255,255,255,0.15);border:none;border-radius:6px;padding:6px 13px;color:var(--cream);cursor:pointer;font-size:1rem">✕</button>
+      </div>
+
+      <div style="padding:22px;display:flex;flex-direction:column;gap:18px">
+
+        <!-- Encabezado -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div><label style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--cafe2);text-transform:uppercase;letter-spacing:.08em">Nombre del Analista</label>
+            <input id="cal-analista" type="text" style="width:100%;padding:8px 10px;border:1.5px solid var(--cafe3);border-radius:8px;font-size:0.9rem;box-sizing:border-box;margin-top:4px"></div>
+          <div><label style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--cafe2);text-transform:uppercase;letter-spacing:.08em">Fecha</label>
+            <input id="cal-fecha" type="date" style="width:100%;padding:8px 10px;border:1.5px solid var(--cafe3);border-radius:8px;font-size:0.9rem;box-sizing:border-box;margin-top:4px"></div>
+          <div><label style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--cafe2);text-transform:uppercase;letter-spacing:.08em">Origen del Café</label>
+            <input id="cal-origen" type="text" style="width:100%;padding:8px 10px;border:1.5px solid var(--cafe3);border-radius:8px;font-size:0.9rem;box-sizing:border-box;margin-top:4px"></div>
+          <div><label style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--cafe2);text-transform:uppercase;letter-spacing:.08em">N° Lote</label>
+            <input id="cal-lote" type="text" style="width:100%;padding:8px 10px;border:1.5px solid var(--cafe3);border-radius:8px;font-size:0.9rem;box-sizing:border-box;margin-top:4px"></div>
+          <div><label style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--cafe2);text-transform:uppercase;letter-spacing:.08em">Referencia ID</label>
+            <input id="cal-refid" type="text" style="width:100%;padding:8px 10px;border:1.5px solid var(--cafe3);border-radius:8px;font-size:0.9rem;box-sizing:border-box;margin-top:4px"></div>
+          <div><label style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--cafe2);text-transform:uppercase;letter-spacing:.08em">N° Sacos</label>
+            <input id="cal-sacos" type="number" min="0" style="width:100%;padding:8px 10px;border:1.5px solid var(--cafe3);border-radius:8px;font-size:0.9rem;box-sizing:border-box;margin-top:4px"></div>
+        </div>
+
+        <!-- Mediciones fisicas -->
+        <div style="background:var(--cream);border-radius:10px;padding:14px">
+          <div style="font-family:'DM Mono',monospace;font-size:0.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--cafe2);margin-bottom:10px">Mediciones Físicas</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+            <div><label style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--cafe2)">Lectura Humedad (%)</label>
+              <input id="cal-humedad" type="number" step="0.1" min="0" max="100" style="width:100%;padding:7px 9px;border:1.5px solid var(--cafe3);border-radius:7px;font-size:0.88rem;box-sizing:border-box;margin-top:3px"></div>
+            <div><label style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--cafe2)">Temp. Humedad (°C/°F)</label>
+              <input id="cal-temp-hum" type="number" step="0.1" style="width:100%;padding:7px 9px;border:1.5px solid var(--cafe3);border-radius:7px;font-size:0.88rem;box-sizing:border-box;margin-top:3px"></div>
+            <div><label style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--cafe2)">Actividad de Agua (aw)</label>
+              <input id="cal-aw" type="number" step="0.001" min="0" max="1" style="width:100%;padding:7px 9px;border:1.5px solid var(--cafe3);border-radius:7px;font-size:0.88rem;box-sizing:border-box;margin-top:3px"></div>
+            <div><label style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--cafe2)">Temp. Actividad Agua (°C/°F)</label>
+              <input id="cal-temp-aw" type="number" step="0.1" style="width:100%;padding:7px 9px;border:1.5px solid var(--cafe3);border-radius:7px;font-size:0.88rem;box-sizing:border-box;margin-top:3px"></div>
+            <div><label style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--cafe2)">Densidad Aparente (opcional)</label>
+              <input id="cal-densidad" type="number" step="0.01" style="width:100%;padding:7px 9px;border:1.5px solid var(--cafe3);border-radius:7px;font-size:0.88rem;box-sizing:border-box;margin-top:3px"></div>
+          </div>
+        </div>
+
+        <!-- Muestra 350g - Defectos -->
+        <div>
+          <div style="background:var(--cafe);color:var(--cream);padding:8px 14px;border-radius:8px 8px 0 0;font-family:'Fraunces',serif;font-size:0.95rem">☕ Peso de la muestra Café Verde: 350 Gramos</div>
+          <div style="border:1.5px solid var(--cafe3);border-top:none;border-radius:0 0 10px 10px;overflow:hidden">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+
+              <!-- Cat 1 -->
+              <div style="padding:12px;border-right:1px solid var(--cafe3)">
+                <div style="font-family:'DM Mono',monospace;font-size:0.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--cafe2);margin-bottom:8px;display:grid;grid-template-columns:1fr auto auto;gap:4px">
+                  <span>Categoría 1</span><span style="text-align:center"># Granos</span><span style="text-align:center">Defectos/Faltas</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-size:0.8rem">Granos Negros (1:1)</span>
+                  <input type="number" min="0" id="cal-c1-g-0" oninput="calcDefectos()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" min="0" id="cal-c1-d-0" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-size:0.8rem">Granos Agrios (1:1)</span>
+                  <input type="number" min="0" id="cal-c1-g-1" oninput="calcDefectos()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" min="0" id="cal-c1-d-1" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-size:0.8rem">Cereza Seca (1:1)</span>
+                  <input type="number" min="0" id="cal-c1-g-2" oninput="calcDefectos()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" min="0" id="cal-c1-d-2" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-size:0.8rem">Daño por Hongos (1:1)</span>
+                  <input type="number" min="0" id="cal-c1-g-3" oninput="calcDefectos()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" min="0" id="cal-c1-d-3" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-size:0.8rem">Materia Extraña (1:1)</span>
+                  <input type="number" min="0" id="cal-c1-g-4" oninput="calcDefectos()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" min="0" id="cal-c1-d-4" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-size:0.8rem">Daño Severo Insectos (5:1)</span>
+                  <input type="number" min="0" id="cal-c1-g-5" oninput="calcDefectos()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" min="0" id="cal-c1-d-5" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:6px 0;margin-top:4px;background:var(--cream);border-radius:6px">
+                  <span style="font-family:'DM Mono',monospace;font-size:0.7rem;font-weight:700;color:var(--cafe)">Total Cat. 1</span>
+                  <div></div>
+                  <div id="cal-c1-total" style="text-align:center;font-weight:700;font-family:'DM Mono',monospace;font-size:0.85rem;color:var(--rojo)">0</div>
+                </div>
+              </div>
+
+              <!-- Cat 2 -->
+              <div style="padding:12px">
+                <div style="font-family:'DM Mono',monospace;font-size:0.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--cafe2);margin-bottom:8px;display:grid;grid-template-columns:1fr auto auto;gap:4px">
+                  <span>Categoría 2</span><span style="text-align:center"># Granos</span><span style="text-align:center">Defectos/Faltas</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-size:0.8rem">Negro Parcial (3:1)</span>
+                  <input type="number" min="0" id="cal-c2-g-0" oninput="calcDefectos()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" min="0" id="cal-c2-d-0" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-size:0.8rem">Agrio Parcial (3:1)</span>
+                  <input type="number" min="0" id="cal-c2-g-1" oninput="calcDefectos()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" min="0" id="cal-c2-d-1" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-size:0.8rem">Pergamino (5:1)</span>
+                  <input type="number" min="0" id="cal-c2-g-2" oninput="calcDefectos()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" min="0" id="cal-c2-d-2" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-size:0.8rem">Flotadores (5:1)</span>
+                  <input type="number" min="0" id="cal-c2-g-3" oninput="calcDefectos()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" min="0" id="cal-c2-d-3" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-size:0.8rem">Inmaduros (5:1)</span>
+                  <input type="number" min="0" id="cal-c2-g-4" oninput="calcDefectos()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" min="0" id="cal-c2-d-4" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-size:0.8rem">Arrugados (5:1)</span>
+                  <input type="number" min="0" id="cal-c2-g-5" oninput="calcDefectos()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" min="0" id="cal-c2-d-5" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-size:0.8rem">Conchas (5:1)</span>
+                  <input type="number" min="0" id="cal-c2-g-6" oninput="calcDefectos()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" min="0" id="cal-c2-d-6" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-size:0.8rem">Partido/Mordido/Cortado (5:1)</span>
+                  <input type="number" min="0" id="cal-c2-g-7" oninput="calcDefectos()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" min="0" id="cal-c2-d-7" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-size:0.8rem">Pulpa o Cascara (5:1)</span>
+                  <input type="number" min="0" id="cal-c2-g-8" oninput="calcDefectos()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" min="0" id="cal-c2-d-8" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-size:0.8rem">Daño ligero insectos (10:1)</span>
+                  <input type="number" min="0" id="cal-c2-g-9" oninput="calcDefectos()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" min="0" id="cal-c2-d-9" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:4px;align-items:center;padding:6px 0;margin-top:4px;background:var(--cream);border-radius:6px">
+                  <span style="font-family:'DM Mono',monospace;font-size:0.7rem;font-weight:700;color:var(--cafe)">Total Cat. 2</span>
+                  <div></div>
+                  <div id="cal-c2-total" style="text-align:center;font-weight:700;font-family:'DM Mono',monospace;font-size:0.85rem;color:var(--rojo)">0</div>
+                </div>
+              </div>
+            </div>
+            <!-- Total defectos verdes -->
+            <div style="padding:10px 14px;background:var(--cream);border-top:1.5px solid var(--cafe3);display:flex;justify-content:space-between;align-items:center">
+              <span style="font-family:'DM Mono',monospace;font-size:0.75rem;font-weight:700;color:var(--cafe)">Defectos Verdes Totales</span>
+              <span id="cal-defectos-total" style="font-family:'Fraunces',serif;font-size:1.2rem;font-weight:700;color:var(--rojo)">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preparacion cribs 100g verde -->
+        <div>
+          <div style="background:var(--cafe2);color:var(--cream);padding:8px 14px;border-radius:8px 8px 0 0;font-family:'Fraunces',serif;font-size:0.95rem">📊 Preparación: 100 gramos de Café Verde</div>
+          <div style="border:1.5px solid var(--cafe3);border-top:none;border-radius:0 0 10px 10px;overflow:hidden">
+            <div style="display:grid;grid-template-columns:1fr 1fr">
+              <div style="padding:12px;border-right:1px solid var(--cafe3)">
+                <div style="display:grid;grid-template-columns:1fr 80px 80px;gap:4px;font-family:'DM Mono',monospace;font-size:0.68rem;text-transform:uppercase;color:var(--cafe2);padding-bottom:6px;border-bottom:1px solid var(--cafe3)">
+                  <span>Criba</span><span style="text-align:center">Grs</span><span style="text-align:center">%</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 80px 80px;gap:4px;align-items:center;padding:5px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-family:'DM Mono',monospace;font-size:0.82rem">M-18</span>
+                  <input type="number" step="0.1" min="0" id="cal-criba-g-0" oninput="calcCribas()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" step="0.01" id="cal-criba-p-0" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 80px 80px;gap:4px;align-items:center;padding:5px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-family:'DM Mono',monospace;font-size:0.82rem">M-17</span>
+                  <input type="number" step="0.1" min="0" id="cal-criba-g-1" oninput="calcCribas()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" step="0.01" id="cal-criba-p-1" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 80px 80px;gap:4px;align-items:center;padding:5px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-family:'DM Mono',monospace;font-size:0.82rem">M-16</span>
+                  <input type="number" step="0.1" min="0" id="cal-criba-g-2" oninput="calcCribas()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" step="0.01" id="cal-criba-p-2" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 80px 80px;gap:4px;align-items:center;padding:5px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-family:'DM Mono',monospace;font-size:0.82rem">M-15</span>
+                  <input type="number" step="0.1" min="0" id="cal-criba-g-3" oninput="calcCribas()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" step="0.01" id="cal-criba-p-3" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+              </div>
+              <div style="padding:12px">
+                <div style="display:grid;grid-template-columns:1fr 80px 80px;gap:4px;font-family:'DM Mono',monospace;font-size:0.68rem;text-transform:uppercase;color:var(--cafe2);padding-bottom:6px;border-bottom:1px solid var(--cafe3)">
+                  <span>Criba</span><span style="text-align:center">Grs</span><span style="text-align:center">%</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 80px 80px;gap:4px;align-items:center;padding:5px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-family:'DM Mono',monospace;font-size:0.82rem">M-14</span>
+                  <input type="number" step="0.1" min="0" id="cal-criba-g-4" oninput="calcCribas()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" step="0.01" id="cal-criba-p-4" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 80px 80px;gap:4px;align-items:center;padding:5px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-family:'DM Mono',monospace;font-size:0.82rem">M-13</span>
+                  <input type="number" step="0.1" min="0" id="cal-criba-g-5" oninput="calcCribas()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" step="0.01" id="cal-criba-p-5" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 80px 80px;gap:4px;align-items:center;padding:5px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-family:'DM Mono',monospace;font-size:0.82rem">M-12</span>
+                  <input type="number" step="0.1" min="0" id="cal-criba-g-6" oninput="calcCribas()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" step="0.01" id="cal-criba-p-6" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 80px 80px;gap:4px;align-items:center;padding:5px 0;border-bottom:1px solid #f0ebe3">
+                  <span style="font-family:'DM Mono',monospace;font-size:0.82rem">M-0</span>
+                  <input type="number" step="0.1" min="0" id="cal-criba-g-7" oninput="calcCribas()" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box">
+                  <input type="number" step="0.01" id="cal-criba-p-7" style="padding:5px;border:1px solid #ddd;border-radius:5px;font-size:0.8rem;text-align:center;width:100%;box-sizing:border-box;background:#f9f5f0" readonly>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cafe tostado 100g -->
+        <div>
+          <div style="background:var(--cafe);color:var(--cream);padding:8px 14px;border-radius:8px 8px 0 0;font-family:'Fraunces',serif;font-size:0.95rem">🫘 Peso de la muestra Café Tostado: 100 Gramos</div>
+          <div style="border:1.5px solid var(--cafe3);border-top:none;border-radius:0 0 10px 10px;padding:14px">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+              <div><label style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--cafe2)">Densidad Aparente (opcional)</label>
+                <input id="cal-tos-densidad" type="number" step="0.01" style="width:100%;padding:7px 9px;border:1.5px solid var(--cafe3);border-radius:7px;font-size:0.88rem;box-sizing:border-box;margin-top:3px"></div>
+              <div><label style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--cafe2)">Tostado / Escala de Color</label>
+                <input id="cal-tos-escala" type="text" placeholder="Ej: Agtron 55" style="width:100%;padding:7px 9px;border:1.5px solid var(--cafe3);border-radius:7px;font-size:0.88rem;box-sizing:border-box;margin-top:3px"></div>
+              <div><label style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--cafe2)">Equipo y Escala Utilizado</label>
+                <input id="cal-tos-equipo" type="text" style="width:100%;padding:7px 9px;border:1.5px solid var(--cafe3);border-radius:7px;font-size:0.88rem;box-sizing:border-box;margin-top:3px"></div>
+              <div><label style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--cafe2)"># Quakers</label>
+                <input id="cal-quakers" type="number" min="0" style="width:100%;padding:7px 9px;border:1.5px solid var(--cafe3);border-radius:7px;font-size:0.88rem;box-sizing:border-box;margin-top:3px"></div>
+              <div><label style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--cafe2)">Defectos Tostados</label>
+                <input id="cal-tos-defectos" type="number" min="0" style="width:100%;padding:7px 9px;border:1.5px solid var(--cafe3);border-radius:7px;font-size:0.88rem;box-sizing:border-box;margin-top:3px"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clasificacion -->
+        <div style="background:var(--cream);border-radius:10px;padding:14px">
+          <div style="font-family:'DM Mono',monospace;font-size:0.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--cafe2);margin-bottom:12px">Señale la Clasificación Apropiada</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div>
+              <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--cafe);margin-bottom:8px;font-weight:600">Clasificación SCA:</div>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px 10px;border:1.5px solid #ddd;border-radius:7px;margin-bottom:6px;font-size:0.85rem">
+                <input type="radio" name="cal-sca" value="Grado Especialidad" style="accent-color:var(--verde2)"> Grado Especialidad
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px 10px;border:1.5px solid #ddd;border-radius:7px;font-size:0.85rem">
+                <input type="radio" name="cal-sca" value="Por debajo del Grado de Especialidad" style="accent-color:var(--rojo)"> Por debajo del Grado de Especialidad
+              </label>
+            </div>
+            <div>
+              <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--cafe);margin-bottom:8px;font-weight:600">Clasificación CQI:</div>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px 10px;border:1.5px solid #ddd;border-radius:7px;margin-bottom:6px;font-size:0.85rem">
+                <input type="radio" name="cal-cqi" value="Q Arabica Grade" style="accent-color:var(--verde2)"> Q Arabica Grade
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px 10px;border:1.5px solid #ddd;border-radius:7px;font-size:0.85rem">
+                <input type="radio" name="cal-cqi" value="Por debajo del Q Arabica Grade" style="accent-color:var(--rojo)"> Por debajo del Q Arabica Grade
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones -->
+        <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:4px">
+          <button class="btn-f" style="background:#f5f0e8;color:var(--cafe)" onclick="closeCalidad()">Cancelar</button>
+          <button class="btn-f apply" onclick="guardarCalidad()">
+            <span id="spinCAL" style="display:none">⏳</span> 💾 Guardar Verificación
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL VER REGISTROS DE CONTRATO -->
+  <div id="regcontrato-overlay" style="position:fixed;inset:0;z-index:920;background:rgba(28,16,8,0.72);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto">
+    <div style="background:white;border-radius:16px;width:100%;max-width:820px;box-shadow:0 24px 64px rgba(0,0,0,0.32);overflow:hidden;margin:auto">
+      <div style="background:var(--cafe);padding:16px 22px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2">
+        <div>
+          <div style="font-family:'Fraunces',serif;font-size:1.1rem;color:var(--cream)">📋 Registros Asignados</div>
+          <div id="regcontrato-lbl" style="font-family:'DM Mono',monospace;font-size:0.72rem;color:rgba(255,255,255,0.65);margin-top:2px"></div>
+        </div>
+        <button onclick="closeRegContrato()" style="background:rgba(255,255,255,0.15);border:none;border-radius:6px;padding:6px 13px;color:var(--cream);cursor:pointer;font-size:1rem">✕</button>
+      </div>
+      <!-- Resumen -->
+      <div id="regcontrato-resumen" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:0;border-bottom:1.5px solid var(--cafe3)"></div>
+      <!-- Tabla -->
+      <div style="overflow-x:auto;padding:16px">
+        <table class="reg" style="width:100%">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Módulo</th>
+              <th>Zona</th>
+              <th>Productor</th>
+              <th>Remisión</th>
+              <th>Peso Kg</th>
+              <th>Humedad%</th>
+              <th>Sana%</th>
+            </tr>
+          </thead>
+          <tbody id="regcontrato-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
